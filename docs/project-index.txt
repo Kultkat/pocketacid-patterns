@@ -1,261 +1,260 @@
-Pocket Acid projects (generated)
+Pocket Acid projects (generated, v4)
 
-Each project: 28 song sections (4 rows) + 56 single-row polyrhythm loops.
-A row loops on its own when the row below is empty - start playback on it.
+Each project: 25 evolving 8-row songs + 3 polymeter songs. Start playback on a song's first row.
 
-00  C minor, 128 bpm, kit R6
-01  D minor, 140 bpm, kit R7
-02  G minor pent, 130 bpm, kit R8, swing 20
-03  D hijaz, 128 bpm, kit R9, swing 20
-04  D dorian, 126 bpm, kit N1
-05  D double harm, 128 bpm, kit R6, swing 10
-06  A phrygian, 124 bpm, kit R7
-07  D harmonic minor, 145 bpm, kit R8, echo + drive on
-08  E blues, 130 bpm, kit R9, swing 10
-09  D major pent, 108 bpm, kit N1
-0a  B hungarian min, 135 bpm, kit R6, swing 20
-0b  D mixolydian, 124 bpm, kit R7
-0c  F# hirajoshi, 124 bpm, kit R8
-0d  D melodic minor, 150 bpm, kit R9, swing 10
-0e  C# neapolitan min, 130 bpm, kit N1
-0f  D in-sen, 100 bpm, kit R6, echo + drive on
-10  G# major, 124 bpm, kit R7, swing 30
-11  D persian, 128 bpm, kit R8, swing 30
-12  D# egyptian, 126 bpm, kit R9, swing 30
-13  D lydian, 92 bpm, kit N1
-14  A# locrian, 100 bpm, kit R6
-15  D pelog, 130 bpm, kit R7, swing 20
-16  F whole tone, 108 bpm, kit R8, swing 10
-17  D diminished, 128 bpm, kit R9, swing 30, echo + drive on
-18  C prometheus, 140 bpm, kit N1
-19  D enigmatic, 115 bpm, kit R6
-1a  G chromatic, 92 bpm, kit R7, swing 10
-1b  D minor, 92 bpm, kit R8
-1c  D minor pent, 128 bpm, kit R9, swing 20
-1d  D hijaz, 132 bpm, kit N1
-1e  A dorian, 92 bpm, kit R6, swing 10
-1f  D double harm, 138 bpm, kit R7, swing 20, echo + drive on
-20  E phrygian, 126 bpm, kit R8, swing 30
-21  D harmonic minor, 135 bpm, kit R9
-22  B blues, 145 bpm, kit N1
-23  D major pent, 140 bpm, kit R6, swing 30
-24  F# hungarian min, 126 bpm, kit R7, swing 30
-25  D mixolydian, 100 bpm, kit R8, swing 10
-26  C# hirajoshi, 100 bpm, kit R9
-27  D melodic minor, 135 bpm, kit N1, swing 30, echo + drive on
-28  G# neapolitan min, 120 bpm, kit R6
-29  D in-sen, 128 bpm, kit R7
-2a  D# major, 115 bpm, kit R8
-2b  D persian, 132 bpm, kit R9
-2c  A# egyptian, 140 bpm, kit N1
-2d  D lydian, 150 bpm, kit R6, swing 30
-2e  F locrian, 128 bpm, kit R7, swing 20
-2f  D pelog, 100 bpm, kit R8, echo + drive on
-30  C whole tone, 120 bpm, kit R9
-31  D diminished, 135 bpm, kit N1, swing 30
-32  G prometheus, 124 bpm, kit R6, swing 20
-33  D enigmatic, 92 bpm, kit R7, swing 30
-34  D chromatic, 108 bpm, kit R8, swing 30
-35  D minor, 140 bpm, kit R9
-36  A minor pent, 100 bpm, kit N1, swing 20
-37  D hijaz, 100 bpm, kit R6, echo + drive on
-38  E dorian, 100 bpm, kit R7
-39  D double harm, 145 bpm, kit R8, swing 20
-3a  B phrygian, 120 bpm, kit R9, swing 20
-3b  D harmonic minor, 92 bpm, kit N1
-3c  F# blues, 115 bpm, kit R6
-3d  D major pent, 130 bpm, kit R7
-3e  C# hungarian min, 100 bpm, kit R8
-3f  D mixolydian, 115 bpm, kit R9, echo + drive on
-40  G# hirajoshi, 115 bpm, kit N1, swing 20
-41  D melodic minor, 150 bpm, kit R6, swing 30
-42  D# neapolitan min, 150 bpm, kit R7, swing 10
-43  D in-sen, 92 bpm, kit R8
-44  A# major, 126 bpm, kit R9, swing 10
-45  D persian, 124 bpm, kit N1, swing 30
-46  F egyptian, 124 bpm, kit R6, swing 30
-47  D lydian, 100 bpm, kit R7, swing 10, echo + drive on
-48  C locrian, 145 bpm, kit R8, swing 10
-49  D pelog, 124 bpm, kit R9, swing 30
-4a  G whole tone, 140 bpm, kit N1, swing 30
-4b  D diminished, 126 bpm, kit R6
-4c  D prometheus, 124 bpm, kit R7
-4d  D enigmatic, 135 bpm, kit R8
-4e  A chromatic, 100 bpm, kit R9
-4f  D minor, 130 bpm, kit N1, swing 30, echo + drive on
-50  E minor pent, 140 bpm, kit R6, swing 10
-51  D hijaz, 128 bpm, kit R7
-52  B dorian, 115 bpm, kit R8, swing 20
-53  D double harm, 115 bpm, kit R9
-54  F# phrygian, 135 bpm, kit N1
-55  D harmonic minor, 135 bpm, kit R6, swing 30
-56  C# blues, 150 bpm, kit R7, swing 20
-57  D major pent, 115 bpm, kit R8, echo + drive on
-58  G# hungarian min, 130 bpm, kit R9, swing 30
-59  D mixolydian, 124 bpm, kit N1, swing 10
-5a  D# hirajoshi, 128 bpm, kit R6
-5b  D melodic minor, 124 bpm, kit R7
-5c  A# neapolitan min, 132 bpm, kit R8, swing 20
-5d  D in-sen, 124 bpm, kit R9, swing 30
-5e  F major, 130 bpm, kit N1, swing 30
-5f  D persian, 115 bpm, kit R6, echo + drive on
-60  C egyptian, 135 bpm, kit R7, swing 10
-61  D lydian, 130 bpm, kit R8
-62  G locrian, 108 bpm, kit R9
-63  D pelog, 126 bpm, kit N1
-64  D whole tone, 92 bpm, kit R6, swing 30
-65  D diminished, 124 bpm, kit R7, swing 10
-66  A prometheus, 138 bpm, kit R8
-67  D enigmatic, 126 bpm, kit R9, swing 30, echo + drive on
-68  E chromatic, 120 bpm, kit N1
-69  D minor, 140 bpm, kit R6
-6a  B minor pent, 128 bpm, kit R7, swing 10
-6b  D hijaz, 135 bpm, kit R8
-6c  F# dorian, 115 bpm, kit R9, swing 30
-6d  D double harm, 126 bpm, kit N1
-6e  C# phrygian, 128 bpm, kit R6
-6f  D harmonic minor, 115 bpm, kit R7, echo + drive on
-70  G# blues, 120 bpm, kit R8
-71  D major pent, 92 bpm, kit R9
-72  D# hungarian min, 130 bpm, kit N1
-73  D mixolydian, 120 bpm, kit R6
-74  A# hirajoshi, 140 bpm, kit R7, swing 20
-75  D melodic minor, 128 bpm, kit R8, swing 20
-76  F neapolitan min, 115 bpm, kit R9, swing 30
-77  D in-sen, 92 bpm, kit N1, swing 20, echo + drive on
-78  C major, 132 bpm, kit R6, swing 30
-79  D persian, 132 bpm, kit R7, swing 20
-7a  G egyptian, 128 bpm, kit R8, swing 20
-7b  D lydian, 120 bpm, kit R9
-7c  D locrian, 150 bpm, kit N1
-7d  D pelog, 108 bpm, kit R6
-7e  A whole tone, 120 bpm, kit R7
-7f  D diminished, 128 bpm, kit R8, echo + drive on
-80  E prometheus, 100 bpm, kit R9, swing 20
-81  D enigmatic, 150 bpm, kit N1, swing 30
-82  B chromatic, 130 bpm, kit R6
-83  D minor, 92 bpm, kit R7, swing 20
-84  F# minor pent, 130 bpm, kit R8
-85  D hijaz, 126 bpm, kit R9, swing 10
-86  C# dorian, 92 bpm, kit N1, swing 20
-87  D double harm, 130 bpm, kit R6, swing 10, echo + drive on
-88  D minor, 165 bpm, kit R7, AMEN BREAK project
-89  D harmonic minor, 126 bpm, kit R8, swing 20
-8a  D# blues, 120 bpm, kit R9, swing 20
-8b  D major pent, 150 bpm, kit N1
-8c  A# hungarian min, 124 bpm, kit R6, swing 30
-8d  D mixolydian, 126 bpm, kit R7
-8e  F hirajoshi, 100 bpm, kit R8
-8f  D melodic minor, 135 bpm, kit R9, swing 30, echo + drive on
-90  C neapolitan min, 130 bpm, kit N1, swing 10
-91  D in-sen, 115 bpm, kit R6, swing 20
-92  G major, 138 bpm, kit R7, swing 10
-93  D persian, 150 bpm, kit R8
-94  D egyptian, 128 bpm, kit R9
-95  D lydian, 132 bpm, kit N1
-96  A locrian, 108 bpm, kit R6, swing 10
-97  D pelog, 108 bpm, kit R7, swing 20, echo + drive on
-98  E whole tone, 132 bpm, kit R8, swing 20
-99  D diminished, 100 bpm, kit R9, swing 10
-9a  B prometheus, 150 bpm, kit N1, swing 20
-9b  D enigmatic, 115 bpm, kit R6, swing 30
-9c  F# chromatic, 132 bpm, kit R7
-9d  D minor, 132 bpm, kit R8, swing 10
-9e  C# minor pent, 140 bpm, kit R9
-9f  D hijaz, 115 bpm, kit N1, swing 10, echo + drive on
-a0  G# dorian, 128 bpm, kit R6
-a1  D double harm, 130 bpm, kit R7
-a2  D# phrygian, 128 bpm, kit R8
-a3  D harmonic minor, 92 bpm, kit R9
-a4  A# blues, 108 bpm, kit N1
-a5  D major pent, 145 bpm, kit R6
-a6  F hungarian min, 135 bpm, kit R7
-a7  D mixolydian, 140 bpm, kit R8, swing 30, echo + drive on
-a8  C hirajoshi, 132 bpm, kit R9, swing 20
-a9  D melodic minor, 145 bpm, kit N1
-aa  G neapolitan min, 92 bpm, kit R6
-ab  D in-sen, 138 bpm, kit R7, swing 10
-ac  D major, 130 bpm, kit R8, swing 20
-ad  D persian, 126 bpm, kit R9
-ae  A egyptian, 115 bpm, kit N1, swing 10
-af  D lydian, 126 bpm, kit R6, swing 20, echo + drive on
-b0  E locrian, 140 bpm, kit R7, swing 20
-b1  D pelog, 126 bpm, kit R8
-b2  B whole tone, 132 bpm, kit R9, swing 10
-b3  D diminished, 132 bpm, kit N1
-b4  F# prometheus, 126 bpm, kit R6, swing 30
-b5  D enigmatic, 124 bpm, kit R7
-b6  C# chromatic, 135 bpm, kit R8
-b7  D minor, 124 bpm, kit R9, swing 30, echo + drive on
-b8  G# minor pent, 130 bpm, kit N1
-b9  D hijaz, 120 bpm, kit R6
-ba  D# dorian, 120 bpm, kit R7
-bb  D double harm, 138 bpm, kit R8
-bc  A# phrygian, 132 bpm, kit R9, swing 20
-bd  D harmonic minor, 132 bpm, kit N1, swing 30
-be  F blues, 128 bpm, kit R6, swing 20
-bf  D major pent, 126 bpm, kit R7, echo + drive on
-c0  C hungarian min, 138 bpm, kit R8, swing 30
-c1  D mixolydian, 120 bpm, kit R9, swing 20
-c2  G hirajoshi, 135 bpm, kit N1
-c3  D melodic minor, 120 bpm, kit R6, swing 10
-c4  D neapolitan min, 108 bpm, kit R7
-c5  D in-sen, 150 bpm, kit R8, swing 30
-c6  A major, 124 bpm, kit R9, swing 20
-c7  D persian, 150 bpm, kit N1, swing 30, echo + drive on
-c8  E egyptian, 120 bpm, kit R6, swing 20
-c9  D lydian, 115 bpm, kit R7
-ca  B locrian, 120 bpm, kit R8, swing 10
-cb  D pelog, 145 bpm, kit R9
-cc  F# whole tone, 126 bpm, kit N1, swing 30
-cd  D diminished, 135 bpm, kit R6, swing 10
-ce  C# prometheus, 124 bpm, kit R7, swing 10
-cf  D enigmatic, 138 bpm, kit R8, swing 30, echo + drive on
-d0  G# chromatic, 92 bpm, kit R9
-d1  D minor, 145 bpm, kit N1, swing 20
-d2  D# minor pent, 100 bpm, kit R6, swing 20
-d3  D hijaz, 120 bpm, kit R7, swing 30
-d4  A# dorian, 140 bpm, kit R8
-d5  D double harm, 130 bpm, kit R9, swing 10
-d6  F phrygian, 120 bpm, kit N1, swing 30
-d7  D harmonic minor, 128 bpm, kit R6, swing 30, echo + drive on
-d8  C blues, 130 bpm, kit R7
-d9  D major pent, 150 bpm, kit R8
-da  G hungarian min, 130 bpm, kit R9
-db  D mixolydian, 145 bpm, kit N1, swing 20
-dc  D hirajoshi, 120 bpm, kit R6, swing 30
-dd  D melodic minor, 92 bpm, kit R7, swing 10
-de  A neapolitan min, 132 bpm, kit R8, swing 10
-df  D in-sen, 138 bpm, kit R9, swing 30, echo + drive on
-e0  E major, 100 bpm, kit N1
-e1  D persian, 126 bpm, kit R6, swing 30
-e2  B egyptian, 128 bpm, kit R7
-e3  D lydian, 132 bpm, kit R8
-e4  F# locrian, 100 bpm, kit R9
-e5  D pelog, 108 bpm, kit N1, swing 10
-e6  C# whole tone, 130 bpm, kit R6, swing 30
-e7  D diminished, 126 bpm, kit R7, swing 20, echo + drive on
-e8  G# prometheus, 132 bpm, kit R8
-e9  D enigmatic, 124 bpm, kit R9
-ea  D# chromatic, 140 bpm, kit N1, swing 10
-eb  D minor, 150 bpm, kit R6, swing 30
-ec  A# minor pent, 130 bpm, kit R7, swing 10
-ed  D hijaz, 108 bpm, kit R8, swing 10
-ee  F dorian, 92 bpm, kit R9, swing 10
-ef  D double harm, 100 bpm, kit N1, echo + drive on
-f0  C phrygian, 135 bpm, kit R6, swing 10
-f1  D harmonic minor, 132 bpm, kit R7, swing 20
-f2  G blues, 100 bpm, kit R8, swing 20
-f3  D major pent, 138 bpm, kit R9, swing 20
-f4  D hungarian min, 120 bpm, kit N1, swing 20
-f5  D mixolydian, 130 bpm, kit R6, swing 20
-f6  A hirajoshi, 108 bpm, kit R7
-f7  D melodic minor, 140 bpm, kit R8, echo + drive on
-f8  E neapolitan min, 132 bpm, kit R9, swing 30
-f9  D in-sen, 130 bpm, kit N1
-fa  B major, 108 bpm, kit R6, swing 10
-fb  D persian, 138 bpm, kit R7, swing 20
-fc  F# egyptian, 140 bpm, kit R8
-fd  D lydian, 138 bpm, kit R9
-fe  C# locrian, 126 bpm, kit N1
-ff  D pelog, 126 bpm, kit R6, echo + drive on
+00  C minor, 128 bpm, kit R6, house groove
+01  D minor, 140 bpm, kit R7, breakbeat groove
+02  G minor pent, 130 bpm, kit R8, techno groove, swing 20
+03  D hijaz, 128 bpm, kit R9, electro groove, swing 20
+04  D dorian, 126 bpm, kit N1, halftime groove
+05  D double harm, 128 bpm, kit R6, minimal groove, swing 10
+06  A phrygian, 124 bpm, kit R7, house groove
+07  D harmonic minor, 145 bpm, kit R8, breakbeat groove, echo + drive on
+08  E blues, 130 bpm, kit R9, techno groove, swing 10
+09  D major pent, 108 bpm, kit N1, electro groove
+0a  B hungarian min, 135 bpm, kit R6, halftime groove, swing 20
+0b  D mixolydian, 124 bpm, kit R7, minimal groove
+0c  F# hirajoshi, 124 bpm, kit R8, house groove
+0d  D melodic minor, 150 bpm, kit R9, breakbeat groove, swing 10
+0e  C# neapolitan min, 130 bpm, kit N1, techno groove
+0f  D in-sen, 100 bpm, kit R6, electro groove, echo + drive on
+10  G# major, 124 bpm, kit R7, halftime groove, swing 30
+11  D persian, 128 bpm, kit R8, minimal groove, swing 30
+12  D# egyptian, 126 bpm, kit R9, house groove, swing 30
+13  D lydian, 92 bpm, kit N1, breakbeat groove
+14  A# locrian, 100 bpm, kit R6, techno groove
+15  D pelog, 130 bpm, kit R7, electro groove, swing 20
+16  F whole tone, 108 bpm, kit R8, halftime groove, swing 10
+17  D diminished, 128 bpm, kit R9, minimal groove, swing 30, echo + drive on
+18  C prometheus, 140 bpm, kit N1, house groove
+19  D enigmatic, 115 bpm, kit R6, breakbeat groove
+1a  G chromatic, 92 bpm, kit R7, techno groove, swing 10
+1b  D minor, 92 bpm, kit R8, electro groove
+1c  D minor pent, 128 bpm, kit R9, halftime groove, swing 20
+1d  D hijaz, 132 bpm, kit N1, minimal groove
+1e  A dorian, 92 bpm, kit R6, house groove, swing 10
+1f  D double harm, 138 bpm, kit R7, breakbeat groove, swing 20, echo + drive on
+20  E phrygian, 126 bpm, kit R8, techno groove, swing 30
+21  D harmonic minor, 135 bpm, kit R9, electro groove
+22  B blues, 145 bpm, kit N1, halftime groove
+23  D major pent, 140 bpm, kit R6, minimal groove, swing 30
+24  F# hungarian min, 126 bpm, kit R7, house groove, swing 30
+25  D mixolydian, 100 bpm, kit R8, breakbeat groove, swing 10
+26  C# hirajoshi, 100 bpm, kit R9, techno groove
+27  D melodic minor, 135 bpm, kit N1, electro groove, swing 30, echo + drive on
+28  G# neapolitan min, 120 bpm, kit R6, halftime groove
+29  D in-sen, 128 bpm, kit R7, minimal groove
+2a  D# major, 115 bpm, kit R8, house groove
+2b  D persian, 132 bpm, kit R9, breakbeat groove
+2c  A# egyptian, 140 bpm, kit N1, techno groove
+2d  D lydian, 150 bpm, kit R6, electro groove, swing 30
+2e  F locrian, 128 bpm, kit R7, halftime groove, swing 20
+2f  D pelog, 100 bpm, kit R8, minimal groove, echo + drive on
+30  C whole tone, 120 bpm, kit R9, house groove
+31  D diminished, 135 bpm, kit N1, breakbeat groove, swing 30
+32  G prometheus, 124 bpm, kit R6, techno groove, swing 20
+33  D enigmatic, 92 bpm, kit R7, electro groove, swing 30
+34  D chromatic, 108 bpm, kit R8, halftime groove, swing 30
+35  D minor, 140 bpm, kit R9, minimal groove
+36  A minor pent, 100 bpm, kit N1, house groove, swing 20
+37  D hijaz, 100 bpm, kit R6, breakbeat groove, echo + drive on
+38  E dorian, 100 bpm, kit R7, techno groove
+39  D double harm, 145 bpm, kit R8, electro groove, swing 20
+3a  B phrygian, 120 bpm, kit R9, halftime groove, swing 20
+3b  D harmonic minor, 92 bpm, kit N1, minimal groove
+3c  F# blues, 115 bpm, kit R6, house groove
+3d  D major pent, 130 bpm, kit R7, breakbeat groove
+3e  C# hungarian min, 100 bpm, kit R8, techno groove
+3f  D mixolydian, 115 bpm, kit R9, electro groove, echo + drive on
+40  G# hirajoshi, 115 bpm, kit N1, halftime groove, swing 20
+41  D melodic minor, 150 bpm, kit R6, minimal groove, swing 30
+42  D# neapolitan min, 150 bpm, kit R7, house groove, swing 10
+43  D in-sen, 92 bpm, kit R8, breakbeat groove
+44  A# major, 126 bpm, kit R9, techno groove, swing 10
+45  D persian, 124 bpm, kit N1, electro groove, swing 30
+46  F egyptian, 124 bpm, kit R6, halftime groove, swing 30
+47  D lydian, 100 bpm, kit R7, minimal groove, swing 10, echo + drive on
+48  C locrian, 145 bpm, kit R8, house groove, swing 10
+49  D pelog, 124 bpm, kit R9, breakbeat groove, swing 30
+4a  G whole tone, 140 bpm, kit N1, techno groove, swing 30
+4b  D diminished, 126 bpm, kit R6, electro groove
+4c  D prometheus, 124 bpm, kit R7, halftime groove
+4d  D enigmatic, 135 bpm, kit R8, minimal groove
+4e  A chromatic, 100 bpm, kit R9, house groove
+4f  D minor, 130 bpm, kit N1, breakbeat groove, swing 30, echo + drive on
+50  E minor pent, 140 bpm, kit R6, techno groove, swing 10
+51  D hijaz, 128 bpm, kit R7, electro groove
+52  B dorian, 115 bpm, kit R8, halftime groove, swing 20
+53  D double harm, 115 bpm, kit R9, minimal groove
+54  F# phrygian, 135 bpm, kit N1, house groove
+55  D harmonic minor, 135 bpm, kit R6, breakbeat groove, swing 30
+56  C# blues, 150 bpm, kit R7, techno groove, swing 20
+57  D major pent, 115 bpm, kit R8, electro groove, echo + drive on
+58  G# hungarian min, 130 bpm, kit R9, halftime groove, swing 30
+59  D mixolydian, 124 bpm, kit N1, minimal groove, swing 10
+5a  D# hirajoshi, 128 bpm, kit R6, house groove
+5b  D melodic minor, 124 bpm, kit R7, breakbeat groove
+5c  A# neapolitan min, 132 bpm, kit R8, techno groove, swing 20
+5d  D in-sen, 124 bpm, kit R9, electro groove, swing 30
+5e  F major, 130 bpm, kit N1, halftime groove, swing 30
+5f  D persian, 115 bpm, kit R6, minimal groove, echo + drive on
+60  C egyptian, 135 bpm, kit R7, house groove, swing 10
+61  D lydian, 130 bpm, kit R8, breakbeat groove
+62  G locrian, 108 bpm, kit R9, techno groove
+63  D pelog, 126 bpm, kit N1, electro groove
+64  D whole tone, 92 bpm, kit R6, halftime groove, swing 30
+65  D diminished, 124 bpm, kit R7, minimal groove, swing 10
+66  A prometheus, 138 bpm, kit R8, house groove
+67  D enigmatic, 126 bpm, kit R9, breakbeat groove, swing 30, echo + drive on
+68  E chromatic, 120 bpm, kit N1, techno groove
+69  D minor, 140 bpm, kit R6, electro groove
+6a  B minor pent, 128 bpm, kit R7, halftime groove, swing 10
+6b  D hijaz, 135 bpm, kit R8, minimal groove
+6c  F# dorian, 115 bpm, kit R9, house groove, swing 30
+6d  D double harm, 126 bpm, kit N1, breakbeat groove
+6e  C# phrygian, 128 bpm, kit R6, techno groove
+6f  D harmonic minor, 115 bpm, kit R7, electro groove, echo + drive on
+70  G# blues, 120 bpm, kit R8, halftime groove
+71  D major pent, 92 bpm, kit R9, minimal groove
+72  D# hungarian min, 130 bpm, kit N1, house groove
+73  D mixolydian, 120 bpm, kit R6, breakbeat groove
+74  A# hirajoshi, 140 bpm, kit R7, techno groove, swing 20
+75  D melodic minor, 128 bpm, kit R8, electro groove, swing 20
+76  F neapolitan min, 115 bpm, kit R9, halftime groove, swing 30
+77  D in-sen, 92 bpm, kit N1, minimal groove, swing 20, echo + drive on
+78  C major, 132 bpm, kit R6, house groove, swing 30
+79  D persian, 132 bpm, kit R7, breakbeat groove, swing 20
+7a  G egyptian, 128 bpm, kit R8, techno groove, swing 20
+7b  D lydian, 120 bpm, kit R9, electro groove
+7c  D locrian, 150 bpm, kit N1, halftime groove
+7d  D pelog, 108 bpm, kit R6, minimal groove
+7e  A whole tone, 120 bpm, kit R7, house groove
+7f  D diminished, 128 bpm, kit R8, breakbeat groove, echo + drive on
+80  E prometheus, 100 bpm, kit R9, techno groove, swing 20
+81  D enigmatic, 150 bpm, kit N1, electro groove, swing 30
+82  B chromatic, 130 bpm, kit R6, halftime groove
+83  D minor, 92 bpm, kit R7, minimal groove, swing 20
+84  F# minor pent, 130 bpm, kit R8, house groove
+85  D hijaz, 126 bpm, kit R9, breakbeat groove, swing 10
+86  C# dorian, 92 bpm, kit N1, techno groove, swing 20
+87  D double harm, 130 bpm, kit R6, electro groove, swing 10, echo + drive on
+88  D minor, 165 bpm, kit R7, amen groove, AMEN BREAK project
+89  D harmonic minor, 126 bpm, kit R8, minimal groove, swing 20
+8a  D# blues, 120 bpm, kit R9, house groove, swing 20
+8b  D major pent, 150 bpm, kit N1, breakbeat groove
+8c  A# hungarian min, 124 bpm, kit R6, techno groove, swing 30
+8d  D mixolydian, 126 bpm, kit R7, electro groove
+8e  F hirajoshi, 100 bpm, kit R8, halftime groove
+8f  D melodic minor, 135 bpm, kit R9, minimal groove, swing 30, echo + drive on
+90  C neapolitan min, 130 bpm, kit N1, house groove, swing 10
+91  D in-sen, 115 bpm, kit R6, breakbeat groove, swing 20
+92  G major, 138 bpm, kit R7, techno groove, swing 10
+93  D persian, 150 bpm, kit R8, electro groove
+94  D egyptian, 128 bpm, kit R9, halftime groove
+95  D lydian, 132 bpm, kit N1, minimal groove
+96  A locrian, 108 bpm, kit R6, house groove, swing 10
+97  D pelog, 108 bpm, kit R7, breakbeat groove, swing 20, echo + drive on
+98  E whole tone, 132 bpm, kit R8, techno groove, swing 20
+99  D diminished, 100 bpm, kit R9, electro groove, swing 10
+9a  B prometheus, 150 bpm, kit N1, halftime groove, swing 20
+9b  D enigmatic, 115 bpm, kit R6, minimal groove, swing 30
+9c  F# chromatic, 132 bpm, kit R7, house groove
+9d  D minor, 132 bpm, kit R8, breakbeat groove, swing 10
+9e  C# minor pent, 140 bpm, kit R9, techno groove
+9f  D hijaz, 115 bpm, kit N1, electro groove, swing 10, echo + drive on
+a0  G# dorian, 128 bpm, kit R6, halftime groove
+a1  D double harm, 130 bpm, kit R7, minimal groove
+a2  D# phrygian, 128 bpm, kit R8, house groove
+a3  D harmonic minor, 92 bpm, kit R9, breakbeat groove
+a4  A# blues, 108 bpm, kit N1, techno groove
+a5  D major pent, 145 bpm, kit R6, electro groove
+a6  F hungarian min, 135 bpm, kit R7, halftime groove
+a7  D mixolydian, 140 bpm, kit R8, minimal groove, swing 30, echo + drive on
+a8  C hirajoshi, 132 bpm, kit R9, house groove, swing 20
+a9  D melodic minor, 145 bpm, kit N1, breakbeat groove
+aa  G neapolitan min, 92 bpm, kit R6, techno groove
+ab  D in-sen, 138 bpm, kit R7, electro groove, swing 10
+ac  D major, 130 bpm, kit R8, halftime groove, swing 20
+ad  D persian, 126 bpm, kit R9, minimal groove
+ae  A egyptian, 115 bpm, kit N1, house groove, swing 10
+af  D lydian, 126 bpm, kit R6, breakbeat groove, swing 20, echo + drive on
+b0  E locrian, 140 bpm, kit R7, techno groove, swing 20
+b1  D pelog, 126 bpm, kit R8, electro groove
+b2  B whole tone, 132 bpm, kit R9, halftime groove, swing 10
+b3  D diminished, 132 bpm, kit N1, minimal groove
+b4  F# prometheus, 126 bpm, kit R6, house groove, swing 30
+b5  D enigmatic, 124 bpm, kit R7, breakbeat groove
+b6  C# chromatic, 135 bpm, kit R8, techno groove
+b7  D minor, 124 bpm, kit R9, electro groove, swing 30, echo + drive on
+b8  G# minor pent, 130 bpm, kit N1, halftime groove
+b9  D hijaz, 120 bpm, kit R6, minimal groove
+ba  D# dorian, 120 bpm, kit R7, house groove
+bb  D double harm, 138 bpm, kit R8, breakbeat groove
+bc  A# phrygian, 132 bpm, kit R9, techno groove, swing 20
+bd  D harmonic minor, 132 bpm, kit N1, electro groove, swing 30
+be  F blues, 128 bpm, kit R6, halftime groove, swing 20
+bf  D major pent, 126 bpm, kit R7, minimal groove, echo + drive on
+c0  C hungarian min, 138 bpm, kit R8, house groove, swing 30
+c1  D mixolydian, 120 bpm, kit R9, breakbeat groove, swing 20
+c2  G hirajoshi, 135 bpm, kit N1, techno groove
+c3  D melodic minor, 120 bpm, kit R6, electro groove, swing 10
+c4  D neapolitan min, 108 bpm, kit R7, halftime groove
+c5  D in-sen, 150 bpm, kit R8, minimal groove, swing 30
+c6  A major, 124 bpm, kit R9, house groove, swing 20
+c7  D persian, 150 bpm, kit N1, breakbeat groove, swing 30, echo + drive on
+c8  E egyptian, 120 bpm, kit R6, techno groove, swing 20
+c9  D lydian, 115 bpm, kit R7, electro groove
+ca  B locrian, 120 bpm, kit R8, halftime groove, swing 10
+cb  D pelog, 145 bpm, kit R9, minimal groove
+cc  F# whole tone, 126 bpm, kit N1, house groove, swing 30
+cd  D diminished, 135 bpm, kit R6, breakbeat groove, swing 10
+ce  C# prometheus, 124 bpm, kit R7, techno groove, swing 10
+cf  D enigmatic, 138 bpm, kit R8, electro groove, swing 30, echo + drive on
+d0  G# chromatic, 92 bpm, kit R9, halftime groove
+d1  D minor, 145 bpm, kit N1, minimal groove, swing 20
+d2  D# minor pent, 100 bpm, kit R6, house groove, swing 20
+d3  D hijaz, 120 bpm, kit R7, breakbeat groove, swing 30
+d4  A# dorian, 140 bpm, kit R8, techno groove
+d5  D double harm, 130 bpm, kit R9, electro groove, swing 10
+d6  F phrygian, 120 bpm, kit N1, halftime groove, swing 30
+d7  D harmonic minor, 128 bpm, kit R6, minimal groove, swing 30, echo + drive on
+d8  C blues, 130 bpm, kit R7, house groove
+d9  D major pent, 150 bpm, kit R8, breakbeat groove
+da  G hungarian min, 130 bpm, kit R9, techno groove
+db  D mixolydian, 145 bpm, kit N1, electro groove, swing 20
+dc  D hirajoshi, 120 bpm, kit R6, halftime groove, swing 30
+dd  D melodic minor, 92 bpm, kit R7, minimal groove, swing 10
+de  A neapolitan min, 132 bpm, kit R8, house groove, swing 10
+df  D in-sen, 138 bpm, kit R9, breakbeat groove, swing 30, echo + drive on
+e0  E major, 100 bpm, kit N1, techno groove
+e1  D persian, 126 bpm, kit R6, electro groove, swing 30
+e2  B egyptian, 128 bpm, kit R7, halftime groove
+e3  D lydian, 132 bpm, kit R8, minimal groove
+e4  F# locrian, 100 bpm, kit R9, house groove
+e5  D pelog, 108 bpm, kit N1, breakbeat groove, swing 10
+e6  C# whole tone, 130 bpm, kit R6, techno groove, swing 30
+e7  D diminished, 126 bpm, kit R7, electro groove, swing 20, echo + drive on
+e8  G# prometheus, 132 bpm, kit R8, halftime groove
+e9  D enigmatic, 124 bpm, kit R9, minimal groove
+ea  D# chromatic, 140 bpm, kit N1, house groove, swing 10
+eb  D minor, 150 bpm, kit R6, breakbeat groove, swing 30
+ec  A# minor pent, 130 bpm, kit R7, techno groove, swing 10
+ed  D hijaz, 108 bpm, kit R8, electro groove, swing 10
+ee  F dorian, 92 bpm, kit R9, halftime groove, swing 10
+ef  D double harm, 100 bpm, kit N1, minimal groove, echo + drive on
+f0  C phrygian, 135 bpm, kit R6, house groove, swing 10
+f1  D harmonic minor, 132 bpm, kit R7, breakbeat groove, swing 20
+f2  G blues, 100 bpm, kit R8, techno groove, swing 20
+f3  D major pent, 138 bpm, kit R9, electro groove, swing 20
+f4  D hungarian min, 120 bpm, kit N1, halftime groove, swing 20
+f5  D mixolydian, 130 bpm, kit R6, minimal groove, swing 20
+f6  A hirajoshi, 108 bpm, kit R7, house groove
+f7  D melodic minor, 140 bpm, kit R8, breakbeat groove, echo + drive on
+f8  E neapolitan min, 132 bpm, kit R9, techno groove, swing 30
+f9  D in-sen, 130 bpm, kit N1, electro groove
+fa  B major, 108 bpm, kit R6, halftime groove, swing 10
+fb  D persian, 138 bpm, kit R7, minimal groove, swing 20
+fc  F# egyptian, 140 bpm, kit R8, house groove
+fd  D lydian, 138 bpm, kit R9, breakbeat groove
+fe  C# locrian, 126 bpm, kit N1, techno groove
+ff  D pelog, 126 bpm, kit R6, electro groove, echo + drive on

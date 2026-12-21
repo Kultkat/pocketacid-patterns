@@ -1,28 +1,34 @@
-"""Fill Pocket Acid projects (v3): all 255 bass + 255 drum patterns, an
-arrangement of song sections and single-row polyrhythm loops, and a sound
-snapshot at the start of each section.
+"""Pocket Acid project generator, v4: evolving phrases and songs.
 
-* Banks of 16 slots share a style (row 0x = bank 0, 1x = bank 1, ...).
-* Density rises with the slot number (00 = 1 note / 2 drum hits ... fe =
-  16 notes / dense drums), with many more minimal slots than before.
-* Banks 1x and ex hold odd-length patterns (8-15 steps) for polymeter
-  overlays; banks 6x and cx are cross-rhythms inside 16 steps
-  (note groups of 3/5/6/7 against accents of 4/3/...).
-* Delay is off (no sends) in 7 of 8 projects; the 8th uses a short echo.
-* All patterns of a project share base note + scale -> always in key.
+Every project holds three evolving chains of 4-bar phrases:
+
+* drums      slots 00-fe   63 phrases + 3 bars
+* bass line  slots 00-7f   for bass 1 (phrases 30/31 = 12- and 15-step versions)
+* counter    slots 80-fe   for bass 2, higher, answering the bass line
+                           (phrases 29/30 = 15- and 12-step versions)
+
+A phrase is 4 consecutive slots: bar 1 = the groove, bars 2 and 3 = the groove
+with one small change each, bar 4 = the groove with its last beat replaced by
+a fill (drums) or a turnaround (bass). The next phrase is the previous groove
+with only one or two changes, so neighbouring slots stay related and the
+density grows slowly towards the end of each chain. In the middle of each
+chain, accents and note groups of 3 (later 5) cut across the 4/4 grid.
+
+The arranger holds 28 songs of 8 rows (2 phrases each, fills on rows 4 and
+8) that walk through the chains from simple to dense; the last 3 songs are
+polymeter songs (12- and 15-step bass lines against 16-step drums).
+
+Project 88 is the Amen break project: its drum chain starts with the
+original 4-bar break and evolves from there.
 
 usage:
   python3 generate.py OUTDIR [--projects 0-255] [--template templates/base.sav]
-
-Output: OUTDIR/conf/projectXX.sav (copy to ports/pocketacid/conf/ on the
-console) and OUTDIR/catalogs/projectXX.txt (human-readable pattern lists).
 """
 import argparse, random, struct, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pasave import read_chunks, write_chunks, build_bpat, build_dpat, bass_str, drum_str, DRUMS, NOTE
-import amen
 
-# All offsets in semitones above the base note; the editor shows 0..12.
+# ----------------------------------------------------------- settings ----
 SCALES = {
     'minor':          [0, 2, 3, 5, 7, 8, 10, 12],
     'minor pent':     [0, 3, 5, 7, 10, 12],
@@ -52,10 +58,11 @@ SCALES = {
     'chromatic':      list(range(13)),
 }
 KITS = [b'R6', b'R7', b'R8', b'R9', b'N1']
+GROOVES = ['house', 'breakbeat', 'techno', 'electro', 'halftime', 'minimal']
 
 def project_settings(p):
-    """Deterministic per-project variety. Every other project is in D (the
-    user's favourite); the rest walk the circle of fifths."""
+    """Deterministic per-project variety. Every other project is in D; the
+    rest walk the circle of fifths."""
     names = list(SCALES)
     if p == 0:
         cfg = dict(seed=0, root=0, scale='minor', bpm=128, kit=b'R6', swing=0)
@@ -65,407 +72,430 @@ def project_settings(p):
                    scale=names[(p - 1) % len(names)],
                    bpm=rng.choice([92, 100, 108, 115, 120, 124, 126, 128, 130, 132, 135, 138, 140, 145, 150]),
                    kit=KITS[p % len(KITS)], swing=rng.choice([0, 0, 0, 0x10, 0x20, 0x30]))
-    cfg['delay'] = p % 8 == 7          # 32 of 256 projects keep a (short) echo and some drive
+    cfg['delay'] = p % 8 == 7          # 32 of 256 projects get a short echo and some drive
+    cfg['groove'] = GROOVES[p % len(GROOVES)]
     cfg['amen'] = False
-    if p == 0x88:                      # the Amen break project
-        cfg.update(root=2, scale='minor', bpm=165, kit=b'R7', swing=0, delay=False, amen=True)
+    if p == 0x88:
+        cfg.update(root=2, scale='minor', bpm=165, kit=b'R7', swing=0, delay=False, amen=True, groove='amen')
     return cfg
 
 def base_for(root):
     return 45 + (root - 9) % 12            # A2 .. G#3, D -> 50
 
-def density(slot):
-    return (slot / 254) ** 1.7             # many minimal slots, steep rise at the top
+# ------------------------------------------------------------- drums ----
+B = {d: 1 << i for i, d in enumerate(DRUMS)}
+INST = DRUMS[:9]
+HITS = 0x1ff
 
-# ---------------------------------------------------------------- bass ----
+def nhits(st):
+    return sum(bin(x & HITS).count('1') for x in st)
+
+def at(st, inst, *steps):
+    for i in steps: st[i % 16] |= B[inst]
+
+def seed_groove(style):
+    st = [0] * 16
+    if style == 'house':
+        at(st, 'bd', 0, 4, 8, 12); at(st, 'ch', 2, 6, 10, 14); at(st, 'ac', 0, 8)
+    elif style == 'techno':
+        at(st, 'bd', 0, 4, 8, 12); at(st, 'oh', 2, 6, 10, 14); at(st, 'ac', 4, 12)
+    elif style == 'breakbeat':
+        at(st, 'bd', 0, 10); at(st, 'sd', 4, 12); at(st, 'ch', 2, 6, 10, 14); at(st, 'ac', 4, 12)
+    elif style == 'electro':
+        at(st, 'bd', 0, 6, 10); at(st, 'sd', 4, 12); at(st, 'ch', 0, 8); at(st, 'ac', 4, 12)
+    elif style == 'halftime':
+        at(st, 'bd', 0, 7); at(st, 'sd', 8); at(st, 'ch', 0, 4, 8, 12); at(st, 'ac', 8)
+    else:  # minimal
+        at(st, 'bd', 0, 4, 8, 12); at(st, 'rs', 3, 11); at(st, 'ch', 14); at(st, 'ac', 0)
+    return st
+
+SWAP = {'sd': 'cp', 'cp': 'sd', 'ch': 'oh', 'oh': 'ch', 'lt': 'ht', 'ht': 'lt', 'rs': 'ch'}
+
+def drum_target(p, last=62, start=8):
+    return start + round((76 - start) * (p / last) ** 1.3)
+
+def unlocked(p, order, last=62):
+    """Instruments join one by one over the first ~60% of the chain."""
+    n = 3 + int(len(order) * min(1, p / (last * .6)))
+    return order[:n]
+
+def cross_grid(p, last=62):
+    """Accent grid: 4 normally, 3 in the middle of the chain, then 5."""
+    f = p / last
+    return 3 if .3 <= f < .5 else (5 if .5 <= f < .62 else 4)
+
+def drum_weight(i, n, d, grid):
+    if n == 'bd': w = 3 if i % 4 == 0 else (1.5 if i % 2 == 0 else .3 + d)
+    elif n in ('sd', 'cp'): w = 5 if i in (4, 12) else (1 if i % 2 == 0 else .5 + d)
+    elif n == 'ch': w = 3 if i % 2 == 0 else 1 + 2 * d
+    elif n == 'oh': w = 3 if i % 4 == 2 else .3
+    elif n == 'cy': w = 3 if i == 0 else .15
+    else: w = 1.5 if i % 2 else 1          # rs, lt, ht
+    if grid != 4 and i % grid == 0 and n in ('rs', 'ht', 'lt', 'cp', 'oh'):
+        w *= 5                               # cross-rhythm percussion
+    return w
+
+def drum_mutate(st, p, rng, order, target, last=62, amen=False):
+    """One small, musical change to a groove."""
+    st = list(st)
+    d = p / last
+    grid = cross_grid(p, last)
+    have = [(i, n) for i in range(16) for n in INST if st[i] & B[n]]
+    unl = unlocked(p, order, last)
+    count = nhits(st)
+    ops = ['move', 'swap', 'accent']
+    if count < target: ops += ['add'] * (6 if count < target - 2 else 3)
+    if count > target + 1: ops += ['remove'] * 4
+    if p / last > .45: ops += ['retrig']
+    if amen and d > .2: ops += ['beat']
+    op = rng.choice(ops)
+    if op == 'add':
+        free = [(i, n) for i in range(16) for n in unl if not st[i] & B[n]]
+        if free:
+            i, n = rng.choices(free, [drum_weight(i, n, d, grid) for i, n in free])[0]
+            st[i] |= B[n]
+            if grid == 4 and n not in ('cy',) and rng.random() < .5 and count + 1 < target:
+                st[(i + 8) % 16] |= B[n]               # same idea in the second half of the bar
+    elif op == 'remove':
+        cand = [(i, n) for i, n in have if not (i == 0 and n == 'bd') and not (n in ('sd', 'cp') and i in (4, 12))]
+        if cand:
+            i, n = rng.choice(cand); st[i] &= ~B[n]
+    elif op == 'move':
+        cand = [(i, n) for i, n in have if not (i == 0 and n == 'bd') and not (n in ('sd', 'cp') and i in (4, 12))]
+        if cand:
+            i, n = rng.choice(cand)
+            j = (i + rng.choice([-2, 2])) % 16
+            if not st[j] & B[n]:
+                st[i] &= ~B[n]; st[j] |= B[n]
+    elif op == 'swap':
+        cand = [(i, n) for i, n in have if SWAP.get(n) in unl]
+        if cand:
+            i, n = rng.choice(cand)
+            st[i] = (st[i] & ~B[n]) | B[SWAP[n]]
+    elif op == 'accent':
+        acc = [i for i in range(16) if st[i] & B['ac']]
+        hit = [i for i in range(16) if st[i] & HITS and not st[i] & B['ac']]
+        on_grid = [i for i in hit if i % grid == 0]
+        if acc and (len(acc) > 2 + 4 * d or rng.random() < .4):
+            off = [i for i in acc if i % grid] or acc
+            st[rng.choice(off)] &= ~B['ac']
+        if on_grid or hit:
+            st[rng.choice(on_grid or hit)] |= B['ac']
+    elif op == 'retrig':
+        cand = [i for i in range(16) if st[i] & (B['sd'] | B['cp'] | B['ht'] | B['lt']) and not st[i] & B['rr']]
+        if cand: st[rng.choice(cand)] |= B['rr']
+    elif op == 'beat':                       # Amen: replace one beat with another beat of the break
+        k, j = rng.randrange(4), rng.randrange(4)
+        src = amen_bar(rng.randrange(4))
+        st[4 * k:4 * k + 4] = src[4 * j:4 * j + 4]
+    return clean(st)
+
+def catch_up(st, p, rng, order, target, last=62):
+    """If the groove is falling behind its density, add one or two hits."""
+    d = p / last
+    for _ in range(min(2, max(0, (target - nhits(st)) // 2))):
+        free = [(i, n) for i in range(16) for n in unlocked(p, order, last) if not st[i] & B[n]]
+        if not free: break
+        i, n = rng.choices(free, [drum_weight(i, n, d, cross_grid(p, last)) for i, n in free])[0]
+        st = list(st); st[i] |= B[n]
+    return st
+
+def clean(st):
+    st = [x if x & HITS else 0 for x in st]          # accent/retrigger only where something plays
+    return st
+
+def small_variation(st, p, rng, order, last=62, kind=0):
+    """The 'bar 2' and 'bar 3' changes: one extra ghost / hat / kick."""
+    st = list(st)
+    d = p / last
+    unl = unlocked(p, order, last)
+    if kind == 0:
+        choices = [(i, n) for i in range(1, 16, 2) for n in ('ch', 'sd', 'rs') if n in unl + ['ch'] and not st[i] & B[n]]
+    else:
+        choices = [(i, n) for i in (7, 13, 14, 15) for n in ('bd', 'oh', 'cp', 'ht') if n in unl + ['bd'] and not st[i] & B[n]]
+    if choices:
+        i, n = rng.choice(choices); st[i] |= B[n]
+    else:
+        st = drum_mutate(st, p, rng, order, nhits(st), last)
+    return clean(st)
+
+FILLS = ['snare', 'toms', 'break', 'kicksnare', 'clap', 'roll']
+
+def fill(st, p, rng, order, last=62):
+    """Bar 4: the last beat (later the last two beats) becomes a fill."""
+    st = list(st)
+    d = p / last
+    kind = FILLS[p % len(FILLS)]
+    start = 8 if d > .7 and p % 2 else 12
+    for i in range(start, 16):
+        st[i] = 0
+    span = range(start, 16)
+    if kind == 'snare':
+        at(st, 'sd', *span); at(st, 'ac', 14, 15)
+    elif kind == 'toms':
+        for k, i in enumerate(span): st[i] |= B['ht'] if k < len(span) / 2 else B['lt']
+        at(st, 'ac', 15)
+    elif kind == 'break':                    # a gap with one accented hit: the 'break' feel
+        at(st, 'cy' if 'cy' in unlocked(p, order, last) else 'oh', start); at(st, 'ac', start)
+        at(st, 'sd', 15)
+    elif kind == 'kicksnare':
+        for k, i in enumerate(span): st[i] |= B['bd'] if k % 2 == 0 else B['sd']
+        at(st, 'ac', 13, 15)
+    elif kind == 'clap':
+        at(st, 'cp', start, start + 2, 15); at(st, 'rr', 15); at(st, 'ac', 15)
+    else:
+        at(st, 'sd', *span); at(st, 'rr', *span); at(st, 'ac', 15)
+    if d > .4:                               # denser phrases: a few extra hits in the fill
+        for _ in range(int(4 * d)):
+            st[rng.randrange(start, 16)] |= B[rng.choice(['sd', 'ht', 'lt', 'ch'])]
+    return clean(st)
+
+# --------------------------------------------------------------- amen ----
+AMEN = [
+    dict(bd=[0, 2, 10, 11], sd=[4, 7, 9, 12, 15], cy=[]),
+    dict(bd=[0, 2, 10, 11], sd=[4, 7, 9, 12, 15], cy=[]),
+    dict(bd=[0, 2, 10, 11], sd=[4, 7, 9, 14], cy=[]),
+    dict(bd=[2, 3, 10, 11], sd=[1, 4, 7, 9, 14], cy=[10]),
+]
+
+def amen_bar(b):
+    """The original break, 16th steps; the ride is played on the closed hat."""
+    src = AMEN[b]
+    st = [0] * 16
+    at(st, 'bd', *src['bd']); at(st, 'sd', *src['sd'])
+    for i in src['cy']: st[i] |= B['cy'] | B['ac']
+    for i in range(0, 16, 2):
+        if i not in src['cy']: st[i] |= B['ch']
+    for i in (4, 12):
+        if st[i] & B['sd']: st[i] |= B['ac']
+    return st
+
+# --------------------------------------------------------------- bass ----
 OFF = 0xf
 def N(p, up=False, down=False, slide=False, acc=False):
     return dict(pitch=p, up=up, down=down, slide=slide, acc=acc)
 def R():
     return N(OFF)
+def notes(s, L=16):
+    return [i for i in range(L) if s[i]['pitch'] != OFF]
 
-def euclid(k, n, rot=0):
-    pat = [((i * k) % n) < k for i in range(n)]      # evenly spread k hits over n steps
-    rot %= n
-    return pat[-rot:] + pat[:-rot] if rot else pat
-
-BASS_POLY_LENS = [12, 15, 10, 14, 9, 8, 12, 15, 10, 14, 9, 8, 12, 15, 10, 14]
-CROSS34 = [(3, 4), (4, 3), (3, 8), (6, 4), (4, 6), (3, 2), (2, 3), (6, 8)]
-CROSS567 = [(5, 4), (4, 5), (5, 6), (6, 5), (7, 4), (4, 7), (7, 8), (8, 7),
-            (5, 3), (3, 5), (7, 3), (3, 7), (5, 8), (8, 5), (7, 6), (6, 7)]
-
-BASS_BANKS = [
-    ('pulse',      'minimal root pulses'),
-    ('poly-min',   'ODD LENGTHS 8-15 steps, minimal: loop against 16-step drums'),
-    ('acid',       'classic acid: slides + accents'),
-    ('riff',       'riffs from repeated motifs'),
-    ('melodic',    'stepwise scale lines'),
-    ('dub',        'long slides, space'),
-    ('cross 3:4',  'notes every 3 vs accents every 4 (and turned around)'),
-    ('offbeat',    'syncopated / offbeat notes'),
-    ('high',       'high counter-lines (+ octave) - try as bass 2'),
-    ('sub',        'low sub lines (- octave) - try as bass 1'),
-    ('octjump',    'octave jumpers using + and - modifiers'),
-    ('arp',        'chord arpeggios'),
-    ('cross 5:6:7', 'note groups of 5/6/7 vs accents of 3/4/8'),
-    ('slidechain', 'legato slide chains'),
-    ('poly-dense', 'ODD LENGTHS 8-15 steps, dense'),
-    ('wild',       'everything, all modifiers - fe is all 16 notes'),
-]
-
-def gen_bass_free(style, v, rng, sc):
-    """Free-style 16-step patterns; density is fitted afterwards."""
-    strong = [0, 0, 0, 7 if 7 in sc else sc[len(sc) // 2], 12]
-    pick = lambda: rng.choice(sc)
+def seed_line(rng, sc, counter=False, avoid=()):
     s = [R() for _ in range(16)]
-    if style == 'pulse':
-        rhythm = euclid(rng.choice([2, 3, 4, 5, 8]), 16, rng.randrange(4))
-        for i in range(16):
-            if rhythm[i]:
-                s[i] = N(rng.choice(strong) if i % 4 == 0 else rng.choice([0, 0, 12, pick()]),
-                         acc=rng.random() < .4)
-    elif style == 'acid':
-        for i in range(16):
-            if rng.random() < .6:
-                s[i] = N(pick(), up=rng.random() < .22, down=rng.random() < .1,
-                         slide=rng.random() < .3, acc=rng.random() < .33)
-    elif style == 'riff':
-        mlen = rng.choice([3, 4, 4, 6, 8])
-        motif = [N(pick(), acc=rng.random() < .35, slide=rng.random() < .2)
-                 if rng.random() < .6 else R() for _ in range(mlen)]
-        motif[0] = N(0, acc=True)
-        for i in range(16):
-            m = dict(motif[i % mlen])
-            if i >= 12 and m['pitch'] != OFF and rng.random() < .5:
-                m['pitch'] = pick()
-            s[i] = m
-    elif style == 'melodic':
-        idx = 0
-        for i in range(16):
-            if rng.random() < .55:
-                idx = max(0, min(len(sc) - 1, idx + rng.choice([-2, -1, -1, 1, 1, 2])))
-                s[i] = N(sc[idx], slide=rng.random() < .2, acc=i % 4 == 0 and rng.random() < .6)
-    elif style == 'dub':
-        s[0] = N(0, down=rng.random() < .5, slide=True)
-        for h in rng.sample(range(1, 16), rng.randint(2, 5)):
-            s[h] = N(rng.choice(strong + [pick()]), slide=rng.random() < .6, acc=rng.random() < .3)
-    elif style == 'offbeat':
-        for i in range(16):
-            if (i % 2 == 1 and rng.random() < .7) or (i % 4 == 2 and rng.random() < .5):
-                s[i] = N(rng.choice(strong + [pick()]), acc=rng.random() < .35,
-                         up=rng.random() < .15, slide=rng.random() < .15)
-    elif style == 'high':
-        for i in range(16):
-            if rng.random() < .5:
-                s[i] = N(pick(), up=True, slide=rng.random() < .3, acc=rng.random() < .3)
-    elif style == 'sub':
-        r = euclid(rng.choice([3, 4, 5, 6, 8]), 16, rng.randrange(3))
-        for i in range(16):
-            if r[i]:
-                s[i] = N(rng.choice(strong + [pick()]), down=True,
-                         slide=rng.random() < .25, acc=rng.random() < .25)
-    elif style == 'octjump':
-        mode = v % 4
-        for i in range(16):
-            if mode == 0 or (mode == 1 and i % 2 == 0) or (mode >= 2 and rng.random() < .6):
-                p = 0 if rng.random() < .7 else rng.choice(sc[:5])
-                up = (i % 2 == 1) if mode != 3 else rng.random() < .4
-                s[i] = N(p, up=up, down=(not up) and rng.random() < .3,
-                         acc=rng.random() < .3, slide=rng.random() < .12)
-    elif style == 'arp':
-        chord = [c for c in (0, 3, 4, 7, 10, 11, 12) if c in sc] or sc
-        if v % 3 == 1: chord = chord[::-1]
-        if v % 3 == 2: chord = chord + chord[-2:0:-1]
-        k = 0
-        for i in range(0, 16, rng.choice([1, 1, 2])):
-            s[i] = N(chord[k % len(chord)], up=(k // len(chord)) % 2 == 1 and rng.random() < .6,
-                     acc=i % 4 == 0, slide=rng.random() < .15)
-            k += 1
-    elif style == 'slidechain':
-        idx = rng.randrange(len(sc))
-        for i in range(rng.randrange(4), 16):
-            if rng.random() < .75:
-                idx = max(0, min(len(sc) - 1, idx + rng.choice([-1, 1, 2, -2, 0])))
-                s[i] = N(sc[idx], slide=rng.random() < .7, acc=rng.random() < .2, up=rng.random() < .1)
-    else:  # wild
-        for i in range(16):
-            if rng.random() < .65:
-                up = rng.random() < .3
-                s[i] = N(pick(), up=up, down=(not up) and rng.random() < .25,
-                         slide=rng.random() < .35, acc=rng.random() < .4)
-    return s
-
-def fit_bass(s, target, L, style, rng, sc, d):
-    """Add/remove notes until the count matches the target, keeping them spread
-    over the whole pattern. Step 0 is never removed."""
-    s = [dict(x) for x in s]
-    on = lambda: [i for i in range(L) if s[i]['pitch'] != OFF]
-    half = lambda i: 0 if i < L / 2 else 1
-    while len(on()) > target:
-        act = on()
-        cnt = [sum(1 for i in act if half(i) == h) for h in (0, 1)]
-        heavy = 0 if cnt[0] >= cnt[1] else 1
-        cands = [i for i in act if half(i) == heavy and i != 0] or [i for i in act if i != 0] or act
-        cands.sort(key=lambda i: (s[i]['acc'], i % 4 == 0, rng.random()))
-        s[cands[0]] = R()
-    existing = [s[i]['pitch'] for i in on()] or [0]
-    while len(on()) < target:
-        act = on()
-        cnt = [sum(1 for i in act if half(i) == h) for h in (0, 1)]
-        light = 0 if cnt[0] <= cnt[1] else 1
-        free = [i for i in range(L) if s[i]['pitch'] == OFF and half(i) == light] or \
-               [i for i in range(L) if s[i]['pitch'] == OFF]
-        i = rng.choice(free)
-        p = rng.choice(existing) if rng.random() < .6 else rng.choice(sc)
-        up = style == 'high' or rng.random() < .08 + .2 * d
-        down = style == 'sub' or ((not up) and rng.random() < .05 + .1 * d)
-        s[i] = N(p, up=up, down=down, slide=rng.random() < .1 + .3 * d, acc=rng.random() < .15 + .35 * d)
-    if not any(x['acc'] for x in s[:L]):            # every pattern gets at least one accent
-        s[on()[0]]['acc'] = True
-    return s
-
-def gen_bass_cross(pairs, v, rng, sc, target):
-    """Cross-rhythm in 16 steps: a note cell repeating every c steps against an
-    accent grid every a steps. Picks the layer setup closest to the target."""
-    c, a = pairs[v % len(pairs)]
-    best = None
-    for k in range(1, c + 1):
-        cellpos = [0] + sorted(rng.sample(range(1, c), k - 1))
-        P = {i for i in range(16) if i % c in cellpos}
-        A = {i for i in range(16) if i % a == 0}
-        for mode in ('layer', 'on-notes'):
-            pos = P | A if mode == 'layer' else P
-            acc = A if mode == 'layer' else (P & A or {0})
-            score = abs(len(pos) - target) + (0 if mode == 'layer' else .5) + rng.random() * .3
-            if best is None or score < best[0]:
-                best = (score, cellpos, pos, acc, P)
-    _, cellpos, pos, acc, P = best
-    strong = [0, 0, 7 if 7 in sc else 5, 12, rng.choice(sc)]
-    cellp = {j: (rng.choice(strong) if j == 0 else rng.choice(sc)) for j in cellpos}
-    cellup = {j: rng.random() < .2 for j in cellpos}
-    cellslide = {j: rng.random() < .25 for j in cellpos}
-    acc_p, acc_up = rng.choice([0, 0, 7 if 7 in sc else 0, 12]), rng.random() < .5
-    s = [R() for _ in range(16)]
-    for i in sorted(pos):
-        if i in P:
-            s[i] = N(cellp[i % c], up=cellup[i % c], slide=cellslide[i % c], acc=i in acc)
-        else:   # accent-layer note: its own voice
-            s[i] = N(acc_p, up=acc_up, acc=True)
-    return s, f'{c} vs {a}'
-
-def gen_bass_poly(L, rng, sc, target, d):
-    """Odd-length loop; step 0 always accented so the cycle is audible."""
-    k = max(2, min(L, target))
-    others = set(rng.sample(range(1, L), k - 1))
-    rhythm = [i == 0 or i in others for i in range(L)]
-    sub = 3 if L % 3 == 0 else (5 if L % 5 == 0 else (7 if L % 7 == 0 else 4))
-    s = [R() for _ in range(16)]
-    for i in range(L):
-        if rhythm[i]:
-            s[i] = N(rng.choice([0, 0, 12]) if i == 0 else rng.choice(sc), acc=(i == 0) or (i % sub == 0 and rng.random() < .5),
-                     slide=rng.random() < .25, up=i and rng.random() < .1 + .2 * d)
-    return s
-
-def gen_bass(slot, rng, sc):
-    bank, v = divmod(slot, 16)
-    style = BASS_BANKS[bank][0]
-    d = density(slot)
-    target = max(1, round(1 + 15 * d))
-    if style in ('poly-min', 'poly-dense'):
-        L = BASS_POLY_LENS[v]
-        tL = max(2, round(target * L / 16))
-        return L, fit_bass(gen_bass_poly(L, rng, sc, tL, d), tL, L, style, rng, sc, d)
-    if style == 'cross 3:4':
-        return 16, gen_bass_cross(CROSS34, v, rng, sc, target)[0]
-    if style == 'cross 5:6:7':
-        return 16, gen_bass_cross(CROSS567, v, rng, sc, target)[0]
-    return 16, fit_bass(gen_bass_free(style, v, rng, sc), target, 16, style, rng, sc, d)
-
-# --------------------------------------------------------------- drums ----
-B = {d: 1 << i for i, d in enumerate(DRUMS)}
-INST = DRUMS[:9]
-DRUM_POLY_LENS = [12, 15, 14, 10, 12, 15, 14, 10, 12, 15, 14, 10, 12, 15, 14, 12]
-
-DRUM_BANKS = [
-    ('house',     'four-on-floor, offbeat hats, clap on 2+4'),
-    ('poly-min',  'ODD LENGTHS 10-15 steps, minimal'),
-    ('techno',    'kick + open-hat offbeats, rimshot, accents'),
-    ('acidhats',  '16th hats with accent grooves'),
-    ('toms',      'interlocking low/high tom grooves'),
-    ('clap',      'clap-led syncopations'),
-    ('cross 3:4', 'kick/accent grid of 4 vs percussion every 3 (and turned around)'),
-    ('cymbal',    'cymbal rides & crashes'),
-    ('retrig',    'retrigger rolls (..)'),
-    ('halftime',  'half-time feels'),
-    ('electro',   'syncopated kick, snare backbeat, toms'),
-    ('fills',     'fills: tom & snare rolls (section ends)'),
-    ('cross 5:6:7', 'kick/accent grid vs percussion every 5/6/7'),
-    ('busy',      'full kit, all instruments'),
-    ('poly-dense', 'ODD LENGTHS 10-15 steps, dense'),
-    ('berserk',   'everything - fe goes berserk'),
-]
-
-def place(st, inst, mask, prob=1.0, rng=None):
-    for i, on in enumerate(mask):
-        if on and (rng is None or rng.random() < prob):
-            st[i] |= B[inst]
-
-def at(*idx):
-    m = [False] * 16
-    for i in idx: m[i % 16] = True
-    return m
-
-def every(n, off=0, L=16):
-    return [i < L and i % n == off % n for i in range(16)]
-
-def gen_drum_free(style, v, rng):
-    st = [0] * 16
-    four = at(0, 4, 8, 12); back = at(4, 12); offb = at(2, 6, 10, 14)
-    E = lambda k, r=None: euclid(k, 16, rng.randrange(16) if r is None else r)
-    if style == 'house':
-        place(st, 'bd', four); place(st, 'cp', back)
-        place(st, 'ch' if v % 2 else 'oh', offb); place(st, 'ht', E(rng.randint(1, 3)), .9, rng)
-        place(st, 'ac', four if v % 4 < 2 else back)
-    elif style == 'techno':
-        place(st, 'bd', four); place(st, 'oh', offb)
-        place(st, 'rs', E(rng.choice([3, 5, 7]))); place(st, 'ac', E(rng.choice([2, 3, 4])))
-        if v % 4 == 0: place(st, 'cy', at(0))
-    elif style == 'acidhats':
-        place(st, 'bd', four); place(st, 'ch', [True] * 16, .7, rng)
-        place(st, 'ac', E(rng.choice([3, 4, 5, 6, 7]))); place(st, 'oh', E(rng.choice([1, 2])))
-    elif style == 'toms':
-        place(st, 'bd', at(0, 8) if v % 2 else four)
-        lt = E(rng.choice([3, 5])); ht = E(rng.choice([3, 5, 7]))
-        place(st, 'lt', lt); place(st, 'ht', [h and not l for h, l in zip(ht, lt)]); place(st, 'ac', E(3))
-    elif style == 'clap':
-        place(st, 'bd', four if v % 2 == 0 else E(5, 0))
-        place(st, 'cp', E(rng.choice([2, 3, 4, 5, 6]))); place(st, 'ch', offb); place(st, 'ac', back)
-    elif style == 'cymbal':
-        place(st, 'bd', four); place(st, 'cy', at(0))
-        place(st, 'cy', at(*range(0, 16, rng.choice([2, 4]))), .7, rng)
-        place(st, 'sd' if v % 2 else 'cp', back); place(st, 'ac', at(0))
-    elif style == 'retrig':
-        place(st, 'bd', four); place(st, 'rr', E(rng.choice([2, 3, 4, 5])))
-        place(st, 'sd' if v % 2 else 'cp', back); place(st, 'ac', E(3))
-    elif style == 'halftime':
-        place(st, 'bd', at(0, rng.choice([6, 7, 10, 11]))); place(st, 'sd', at(8))
-        place(st, 'ch', at(*range(0, 16, 2))); place(st, 'ac', at(8))
-    elif style == 'electro':
-        place(st, 'bd', E(rng.choice([3, 4, 5]), 0)); place(st, 'sd', back)
-        place(st, 'ch', at(*range(0, 16, 2))); place(st, 'ht', E(rng.choice([2, 3])))
-        place(st, 'lt', E(2), .7, rng); place(st, 'ac', back)
-    elif style == 'fills':
-        place(st, 'bd', at(0, 4))
-        inst = ['sd', 'lt', 'ht', 'cp'][v % 4]
-        start = rng.choice([8, 10, 12])
-        for i in range(start, 16):
-            st[i] |= B[rng.choice([inst, inst, 'lt', 'ht', 'sd'])]
-        place(st, 'rr', at(*range(start, 16)), .4, rng); place(st, 'ac', at(*range(start + 2, 16, 2)))
-        if v % 2: place(st, 'cy', at(15))
-    elif style == 'busy':
-        place(st, 'bd', four); place(st, 'sd', back); place(st, 'ch', [True] * 16, .6, rng)
-        place(st, 'oh', at(14)); place(st, 'lt', E(2)); place(st, 'ht', E(3)); place(st, 'rs', E(3))
-        place(st, 'cy', at(0), .5, rng); place(st, 'cp', back, .5, rng); place(st, 'ac', E(5)); place(st, 'rr', E(1))
-    else:  # berserk
-        for i in range(16):
-            for inst in DRUMS:
-                if rng.random() < {'bd': .3, 'ch': .4, 'ac': .2, 'rr': .1}.get(inst, .15):
-                    st[i] |= B[inst]
-    return st
-
-def drum_targets(slot, L=16):
-    d = density(slot)
-    f = L / 16
-    return (max(2, round((2 + 73 * d) * f)), max(1, round((1 + 8 * d ** .7) * f)), round(7 * d * f))
-
-def fit_drums(st, slot, rng, L=16, keep=()):
-    """Match instrument hits / accents / retriggers to the slot's density,
-    within the first L steps. Cells in `keep` are never removed."""
-    st = list(st)
-    hits, accs, rrs = drum_targets(slot, L)
-    cells = lambda names: [(i, n) for i in range(L) for n in names if st[i] & B[n]]
-    def adjust(names, target, weights):
-        cur = [c for c in cells(names) if c not in keep]
-        rng.shuffle(cur)
-        cur.sort(key=lambda c: c[0] == 0 and c[1] == 'bd')
-        while len(cells(names)) > target and cur:
-            i, n = cur.pop(0); st[i] &= ~B[n]
-        free = [(i, n) for i in range(L) for n in names if not st[i] & B[n]]
-        while len(cells(names)) < target and free:
-            k = rng.choices(range(len(free)), [weights(i, n) for i, n in free])[0]
-            i, n = free.pop(k); st[i] |= B[n]
-    present = {n for i in range(L) for n in INST if st[i] & B[n]}
-    def w_inst(i, n):
-        w = 4 if n in present else 1
-        if n == 'bd': w *= 3 if i % 4 == 0 else (1 if i % 2 == 0 else .25)
-        if n in ('sd', 'cp'): w *= 4 if i in (4, 12) else (1 if i % 2 == 0 else .4)
-        if n == 'ch': w *= 2
-        return w
-    adjust(INST, hits, w_inst)
-    hit = lambda i: st[i] & 0x1ff
-    adjust(['ac'], accs, lambda i, n: 3 if st[i] & (B['bd'] | B['sd'] | B['cp']) else (1 if hit(i) else 1e-6))
-    adjust(['rr'], rrs, lambda i, n: 1 if hit(i) else 1e-6)
-    return st
-
-def gen_drum_cross(pairs, v, rng, slot):
-    """Layered cross-rhythm: kick+accent on an a-grid against percussion on a
-    c-grid; more layers are added until the slot's density is reached."""
-    c, a = pairs[v % len(pairs)]
-    hits = drum_targets(slot)[0]
-    perc = rng.sample(['ht', 'rs', 'cp', 'lt', 'cy', 'oh'], 3)
-    c2 = rng.choice([x for x in (3, 5, 6, 7) if x != c])
-    st = [0] * 16
-    place(st, 'bd', every(a)); place(st, 'ac', every(a))
-    layers = [
-        lambda: place(st, perc[0], every(c, rng.randrange(1, c) if c > 1 else 0)),
-        lambda: place(st, 'ch', every(2, 1)),
-        lambda: place(st, perc[1], every(c2, 1)),
-        lambda: place(st, 'rr', every(c * 2, 0)),
-        lambda: place(st, 'sd', at(4, 12)),
-        lambda: place(st, perc[2], every(c, c // 2)),
-        lambda: place(st, 'ch', [True] * 16),
-        lambda: place(st, 'oh', every(4, 2)),
-    ]
-    count = lambda: sum(bin(x & 0x1ff).count('1') for x in st)
-    for layer in layers:
-        if count() >= hits: break
-        layer()
-    if count() < hits:      # top up without touching the cross-rhythm skeleton
-        keep = {(i, n) for i in range(16) for n in DRUMS if st[i] & B[n]}
-        st = fit_drums(st, slot, rng, 16, keep=keep)
-    return st
-
-def gen_drum_poly(L, rng, slot):
-    """Odd-length drum loop: beat unit 3 (12/15) or 2 (10/14), accented downbeat."""
-    st = [0] * 16
-    u = 3 if L % 3 == 0 else 2
-    st[0] |= B['bd'] | B['ac']
-    for i in range(u, L, u):
-        if rng.random() < .5: st[i] |= B[rng.choice(['bd', 'ch', 'rs', 'ht'])]
-    return fit_drums(st, slot, rng, L, keep={(0, 'bd'), (0, 'ac')})
-
-def gen_drum(slot, rng, cfg):
-    if cfg.get('amen'):
-        L, st = amen.gen_amen(slot, rng, cfg['seed'], density, DRUM_POLY_LENS)
+    if counter:
+        free = [i for i in range(16) if i not in avoid] or list(range(16))
+        for i in sorted(rng.sample([i for i in free if i % 2 == 0] or free, 2)):
+            s[i] = N(rng.choice([x for x in sc if x in (3, 4, 7, 10, 11)] or sc), acc=True)
     else:
-        L, st = _gen_drum(slot, rng)
-    st = [x if x & 0x1ff else 0 for x in st]          # no accent/retrigger on empty steps
-    if not any(x & B['ac'] for x in st):
-        first = next(i for i in range(L) if st[i])
-        st[first] |= B['ac']
-    return L, st
+        rhythm = rng.choice([(0, 6, 10, 14), (0, 3, 8, 11), (0, 4, 8, 12), (0, 7, 10, 13), (0, 2, 8, 14)])
+        fifth = 7 if 7 in sc else sc[len(sc) // 2]
+        for k, i in enumerate(rhythm):
+            s[i] = N([0, rng.choice([0, 12]), fifth, rng.choice(sc)][k], acc=k == 0)
+    return s
 
-def _gen_drum(slot, rng):
-    bank, v = divmod(slot, 16)
-    style = DRUM_BANKS[bank][0]
-    if style in ('poly-min', 'poly-dense'):
-        L = DRUM_POLY_LENS[v]
-        return L, gen_drum_poly(L, rng, slot)
-    if style == 'cross 3:4':
-        return 16, gen_drum_cross(CROSS34, v, rng, slot)
-    if style == 'cross 5:6:7':
-        return 16, gen_drum_cross(CROSS567, v, rng, slot)
-    return 16, fit_drums(gen_drum_free(style, v, rng), slot, rng)
+def line_target(p, last, start, end):
+    return start + round((end - start) * (p / last) ** 1.1)
+
+def bass_mutate(s, p, rng, sc, target, last, counter=False, partner=None):
+    """One small change: add a note, move one by a scale step, flip an
+    octave, toggle a slide or accent, or shift a note by a 16th."""
+    s = [dict(x) for x in s]
+    on = notes(s)
+    grid = cross_grid(p, last)
+    deg = lambda x: min(range(len(sc)), key=lambda k: abs(sc[k] - x))
+    ops = ['pitch', 'octave', 'slide', 'accent', 'shift']
+    if len(on) < target: ops += ['add'] * 6
+    if len(on) > target + 1: ops += ['remove'] * 4
+    op = rng.choice(ops)
+    if op == 'add':
+        free = [i for i in range(16) if s[i]['pitch'] == OFF]
+        def w(i):
+            x = 3 if i % 2 == 0 else 1 + p / last
+            if counter and partner is not None and partner[i]['pitch'] == OFF: x *= 3   # answer in the gaps
+            if grid != 4 and i % grid == 0: x *= 3
+            return x
+        if free:
+            i = rng.choices(free, [w(i) for i in free])[0]
+            if grid != 4 and s[(i - grid) % 16]['pitch'] != OFF and rng.random() < .6:
+                src = s[(i - grid) % 16]                  # note groups of 3 / 5 over the 4/4
+                s[i] = N(src['pitch'], up=src['up'], down=src['down'], acc=i % grid == 0)
+            else:
+                ref = s[rng.choice(on)]['pitch'] if on else 0
+                k = max(0, min(len(sc) - 1, deg(ref) + rng.choice([-2, -1, 0, 1, 2])))
+                s[i] = N(sc[k], acc=rng.random() < .25)
+    elif op == 'remove' and len(on) > 1:
+        i = rng.choice([i for i in on if i] or on); s[i] = R()
+    elif op == 'pitch' and on:
+        i = rng.choice([i for i in on if i] or on)
+        k = max(0, min(len(sc) - 1, deg(s[i]['pitch']) + rng.choice([-1, 1])))
+        s[i]['pitch'] = sc[k]
+    elif op == 'octave' and on:
+        i = rng.choice(on)
+        if counter:
+            s[i]['down'] = False; s[i]['up'] = not s[i]['up']
+        elif s[i]['up'] or s[i]['down']:
+            s[i]['up'] = s[i]['down'] = False
+        else:
+            s[i]['up' if rng.random() < .6 else 'down'] = True
+    elif op == 'slide' and on:
+        i = rng.choice(on); s[i]['slide'] = not s[i]['slide']
+    elif op == 'accent' and on:
+        acc = [i for i in on if s[i]['acc']]
+        if acc and len(acc) > 1 + 3 * p / last: s[rng.choice(acc)]['acc'] = False
+        grid_on = [i for i in on if i % grid == 0 and not s[i]['acc']]
+        cand = grid_on or [i for i in on if not s[i]['acc']]
+        if cand: s[rng.choice(cand)]['acc'] = True
+    elif op == 'shift' and on:
+        i = rng.choice([i for i in on if i] or on)
+        j = (i + rng.choice([-1, 1])) % 16
+        if s[j]['pitch'] == OFF and j:
+            s[j], s[i] = s[i], R()
+    if not any(x['acc'] for x in s):
+        s[notes(s)[0]]['acc'] = True
+    return s
+
+TURNS = ['octave', 'run up', 'fifth', 'gap', 'run down', 'repeat']
+
+def turnaround(s, p, rng, sc, counter=False, start=12, L=16):
+    """Bar 4 of a bass phrase: the last beat leads back to the top."""
+    s = [dict(x) for x in s]
+    for i in range(start, L): s[i] = R()
+    kind = TURNS[(p + (3 if counter else 0)) % len(TURNS)]
+    fifth = 7 if 7 in sc else sc[len(sc) // 2]
+    top = sc[-2] if len(sc) > 1 else 0
+    if kind == 'octave':
+        s[start] = N(0, up=True, acc=True, slide=True); s[start + 2] = N(0)
+    elif kind == 'run up':
+        for k, i in enumerate(range(start, L)): s[i] = N(sc[min(len(sc) - 1, len(sc) - (L - start) + k)], slide=k < L - start - 1)
+    elif kind == 'fifth':
+        s[start] = N(fifth, acc=True); s[start + 2] = N(fifth, slide=True); s[L - 1] = N(0)
+    elif kind == 'gap':
+        s[start] = N(0, acc=True)
+    elif kind == 'run down':
+        for k, i in enumerate(range(start, L)): s[i] = N(sc[max(0, len(sc) - 1 - k)], up=counter, slide=True)
+    else:
+        for i in range(start, L, 2): s[i] = N(top, acc=i == start)
+    return s
+
+def bass_variation(s, rng, sc, kind):
+    """Bars 2 and 3: one note answered by a neighbour tone, or one accent moved."""
+    s = [dict(x) for x in s]
+    on = notes(s)
+    deg = lambda x: min(range(len(sc)), key=lambda k: abs(sc[k] - x))
+    cand = [i for i in on if i] or on
+    if kind == 0 and cand:
+        i = cand[-1]
+        k = max(0, min(len(sc) - 1, deg(s[i]['pitch']) + rng.choice([-1, 1])))
+        s[i]['pitch'] = sc[k]
+    elif cand:
+        i = rng.choice(cand)
+        s[i]['acc'] = not s[i]['acc']
+        if not any(x['acc'] for x in s): s[on[0]]['acc'] = True
+    return s
+
+def trim(s, L):
+    return [dict(x) if i < L else R() for i, x in enumerate(s)]
+
+# ------------------------------------------------------------- chains ----
+def unique(pats, key, make, retry):
+    pt = make()
+    for _ in range(60):
+        if key(pt) not in pats: return pt
+        pt = retry(pt)
+    raise RuntimeError('could not make a unique pattern')
+
+def build_drums(cfg, rng):
+    order_rng = random.Random(cfg['seed'] * 31 + 7)
+    order = ['ch', 'bd', 'sd', 'cp', 'oh', 'rs', 'lt', 'ht', 'cy']
+    first, rest = order[:3], order[3:]
+    order_rng.shuffle(rest)
+    order = first + rest
+    seen, out = set(), []
+    key = lambda st: tuple(st)
+    def emit(st, retry_p):
+        st = unique(seen, key, lambda: st, lambda x: drum_mutate(x, retry_p, rng, order, nhits(x) + 1))
+        seen.add(key(st)); out.append(dict(len=16, steps=st))
+    if cfg['amen']:
+        bars = [amen_bar(b) for b in range(4)]
+        for p in range(64):
+            if p:
+                for _ in range(1 if rng.random() < .6 else 2 + (nhits(bars[0]) < drum_target(p, start=17) - 3)):
+                    target = drum_target(p, start=17)
+                    k = rng.randrange(3)                         # most changes go to all bars,
+                    op_bars = range(4) if rng.random() < .7 else [k]   # some to one bar only
+                    new = drum_mutate(bars[k], p, rng, order, target, amen=True)
+                    added = [n & ~o for o, n in zip(bars[k], new)]
+                    removed = [o & ~n for o, n in zip(bars[k], new)]
+                    for b in op_bars:                            # bar 4 keeps its own last beat
+                        bars[b] = clean([(x | a) & ~r if b != 3 or i < 12 else x
+                                         for i, (x, a, r) in enumerate(zip(bars[b], added, removed))])
+                    if p > 40 and rng.random() < .5:             # late phrases: rolls into bar 4
+                        for i in range(12, 16): bars[3][i] |= B['sd'] | B['rr']
+            out_bars = list(bars)
+            out_bars[1] = list(bars[1])
+            if p == 0: out_bars[1][0] |= B['ac']                 # bar 2 = bar 1 in the score
+            else: out_bars[1] = small_variation(bars[1], p, rng, order)
+            for b in range(4):
+                if len(out) < 255: emit(clean(out_bars[b]), p)
+        return out
+    G = seed_groove(cfg['groove'])
+    for p in range(64):
+        if p:
+            for _ in range(1 if rng.random() < .6 else 2):
+                G = drum_mutate(G, p, rng, order, drum_target(p))
+            G = catch_up(G, p, rng, order, drum_target(p))
+        bars = [G, small_variation(G, p, rng, order, kind=0), small_variation(G, p, rng, order, kind=1),
+                fill(G, p, rng, order)]
+        if p % 2 == 0: bars[0] = clean([x | (B['cy'] if i == 0 and 'cy' in unlocked(p, order) else 0) for i, x in enumerate(G)])
+        for b in range(4):
+            if len(out) < 255: emit(bars[b], p)
+    return out
+
+def build_bass(cfg, rng, sc, base):
+    """Slots 00-7f: bass line (phrases 0-29 16 steps, 30 = 12 steps, 31 = 15
+    steps). Slots 80-fe: counter-line (phrases 0-28 16 steps, 29 = 15 steps,
+    30 = 12 steps, 31 = densest, 3 bars)."""
+    seen = set()
+    pats = []
+    key = lambda pt: build_bpat([pt])
+    def emit(steps, L, b, retry_fn):
+        pt = dict(len=L, base=b, steps=trim(steps, L))
+        pt = unique(seen, key, lambda: pt, lambda x: dict(len=L, base=b, steps=trim(retry_fn(x['steps']), L)))
+        seen.add(key(pt)); pats.append(pt)
+    M = seed_line(rng, sc)
+    line_states = []
+    for p in range(30):
+        if p:
+            for _ in range(1 if rng.random() < .6 else 2):
+                M = bass_mutate(M, p, rng, sc, line_target(p, 29, 4, 16), 29)
+        line_states.append(M)
+        bars = [M, bass_variation(M, rng, sc, 0), bass_variation(M, rng, sc, 1), turnaround(M, p, rng, sc)]
+        for s in bars:
+            emit(s, 16, base, lambda x: bass_mutate(x, p, rng, sc, len(notes(x)), 29))
+    for L in (12, 15):                         # polymeter versions of the last line phrase
+        bars = [M, bass_variation(M, rng, sc, 0), bass_variation(M, rng, sc, 1), turnaround(M, 31, rng, sc, start=L - 4, L=L)]
+        for s in bars:
+            s = [dict(x) for x in s]; s[0]['acc'] = True
+            emit(s, L, base, lambda x: bass_mutate(x, 29, rng, sc, len(notes(x, L)), 29))
+    C = seed_line(rng, sc, counter=True, avoid=notes(line_states[0]))
+    for q in range(32):
+        partner = line_states[min(29, round(q * 29 / 28))]
+        if q:
+            n = 1 if rng.random() < .6 else 2
+            if q == 31: n = 4
+            for _ in range(n):
+                C = bass_mutate(C, q, rng, sc, line_target(q, 28, 2, 14) if q < 31 else 16, 28, counter=True, partner=partner)
+        if q in (29, 30):
+            L = 15 if q == 29 else 12
+            bars = [C, bass_variation(C, rng, sc, 0), bass_variation(C, rng, sc, 1), turnaround(C, q, rng, sc, True, L - 4, L)]
+        else:
+            L = 16
+            bars = [C, bass_variation(C, rng, sc, 0), bass_variation(C, rng, sc, 1), turnaround(C, q, rng, sc, True)]
+        for s in bars:
+            if len(pats) < 255:
+                s = [dict(x) for x in s]
+                if L < 16: s[0]['acc'] = s[0]['pitch'] != OFF or s[0]['acc']
+                emit(s, L, base + 12, lambda x: bass_mutate(x, q, rng, sc, len(notes(x, L)), 28, counter=True))
+    return pats
 
 # ------------------------------------------------------------- params ----
 # PARM v2 layout: 0 bpm(i16) 2 drive 3 mutes 4 swing | 5 bass1(13) 18 bass2(13)
@@ -476,9 +506,8 @@ def setup_params(parm, cfg, rng):
     p = bytearray(parm)
     p[0:2] = struct.pack('<h', cfg['bpm']); p[3] = 0; p[4] = cfg['swing']; p[32:34] = cfg['kit']
     p[2] = rng.choice([0x10, 0x20, 0x30]) if cfg['delay'] else 0      # master drive off by default
-    for off in (5, 18):
-        p[off] = rng.choice([0, 0, 1])
-    lv_pan = [(0xa0, 0x70), (0xa0, 0x90), (0xff, 0x80), (0xdf, 0x80), (0xf0, 0x90),
+    p[5] = rng.choice([0, 0, 1]); p[18] = rng.choice([0, 1, 1])         # bass 2 leans towards FM
+    lv_pan = [(0xa0, 0x70), (0x98, 0x90), (0xff, 0x80), (0xdf, 0x80), (0xf0, 0x90),
               (0xc0, 0x70), (0xc0, 0x90), (0xb0, 0x80), (0xc0, 0x80)]
     for ch, (lv, pan) in enumerate(lv_pan):
         p[MIX + 4 * ch] = lv; p[MIX + 4 * ch + 1] = pan; p[MIX + 4 * ch + 2] = 0
@@ -491,74 +520,34 @@ def setup_params(parm, cfg, rng):
         p[35], p[36] = 0x30, 0x40                          # ready if you turn a send up
     return p
 
-def snapshot_params(base, rng, cfg):
+def evolving_snapshots(base, n, rng):
+    """One snapshot per song; the synth sound drifts a little from song to
+    song instead of jumping."""
     p = bytearray(base)
-    def f(lo, hi): return struct.pack('<H', int(0xffff * rng.uniform(lo, hi)))
-    for off in (5, 18):
-        p[off] = rng.choice([0, 0, 1])
-        p[off+1:off+3]  = f(.25, .75)   # timbre
-        p[off+3:off+5]  = f(.30, .90)   # env mod
-        p[off+5:off+7]  = f(.15, .85)   # resonance
-        p[off+7:off+9]  = f(.00, .40)   # feedback (synth, not the echo)
-        p[off+9:off+11] = f(.15, .80)   # decay
-        p[off+11:off+13] = f(.40, 1.0)  # accent
-    p[31] = rng.choice([0x40, 0x80, 0xaf, 0xd0])
-    p[32:34] = rng.choice(KITS) if rng.random() < .25 else cfg['kit']
-    if cfg['delay']:
-        for ch in range(9):
-            if p[MIX + 4 * ch + 2]:
-                p[MIX + 4 * ch + 2] = rng.choice([0x30, 0x40, 0x50, 0x60, 0x70])
-    return bytes(p)
+    vals = {off: rng.uniform(lo, hi) for off, lo, hi in
+            [(o + k, lo, hi) for o in (5, 18) for k, lo, hi in
+             ((1, .35, .55), (3, .35, .6), (5, .2, .5), (7, 0, .15), (9, .25, .5), (11, .5, .8))]}
+    lim = {1: (.2, .8), 3: (.2, .95), 5: (.1, .9), 7: (0, .45), 9: (.15, .85), 11: (.3, 1)}
+    out = []
+    for k in range(n):
+        if k:
+            for off in vals:
+                lo, hi = lim[(off - 5) % 13]
+                drift = rng.uniform(-.05, .07)            # slowly opening up
+                vals[off] = max(lo, min(hi, vals[off] + drift))
+        for off, v in vals.items():
+            p[off:off + 2] = struct.pack('<H', int(0xffff * v))
+        p[31] = min(0xd0, 0x40 + k * 5)                   # drum accents get stronger
+        out.append(bytes(p))
+    return out
 
-def mutate_bass(s, L, rng, sc, n):
-    """Small edits that keep the note count: move a note, change its pitch,
-    or toggle a modifier. Used only when a pattern came out as a duplicate."""
-    s = [dict(x) for x in s]
-    for _ in range(n):
-        on = [i for i in range(L) if s[i]['pitch'] != OFF]
-        free = [i for i in range(L) if s[i]['pitch'] == OFF]
-        i = rng.choice([x for x in on if x] or on)
-        m = rng.randrange(4)
-        if m == 0 and free and i:
-            j = rng.choice(free); s[j], s[i] = s[i], R()
-        elif m == 1:
-            s[i]['pitch'] = rng.choice(sc)
-        elif m == 2:
-            s[i]['slide'] = not s[i]['slide']
-        else:
-            s[i]['up'] = not s[i]['up']; s[i]['down'] = False
-    return s
-
-def mutate_drum(st, L, rng, n):
-    st = list(st)
-    for _ in range(n):
-        hits = [(i, k) for i in range(L) for k in range(9) if st[i] >> k & 1 and (i, k) != (0, 0)]
-        if not hits: break
-        i, k = rng.choice(hits)
-        j, k2 = rng.randrange(L), rng.randrange(9)
-        if not st[j] >> k2 & 1:
-            st[i] &= ~(1 << k); st[j] |= 1 << k2
-            if not st[i] & 0x1ff: st[i] = 0
-    return st
-
-# --------------------------------------------------------------- build ----
-OVERLAYS = [   # name, bass1 len, bass2 len, drum len
-    ('3 against 4', 12, 12, 16),
-    ('4 against 5', 12, 12, 15),
-    ('5 against 6', 10, 10, 12),
-    ('3 against 4 against 5', 9, 12, 15),
-    ('7 against 8', 14, 14, 16),
-    ('4 against 3', 16, 16, 12),
-    ('6 against 7', 12, 12, 14),
-    ('2 against 3', 8, 8, 12),
-    ('5 against 4', 15, 15, 12),
-    ('3 against 5', 9, 9, 15),
-    ('5 against 8', 10, 10, 16),
-    ('3 against 4, bass 2 straight', 12, 16, 16),
-    ('5 against 7', 10, 10, 14),
-    ('7 against 6', 14, 14, 12),
+# -------------------------------------------------------------- build ----
+SONGS = 28
+POLY_SONGS = [   # name, bass-1 phrase, bass-2 phrase, drum phrases
+    ('3 against 4: bass 1 in 12 steps', 30, 28, (60, 61)),
+    ('5 against 4: bass 1 in 15, bass 2 in 12 steps', 31, 30, (61, 62)),
+    ('4 against 5: bass 1 in 12, bass 2 in 15 steps', 30, 29, (62, 63)),
 ]
-GROUPS = 28   # each: 4-row song section, blank, overlay, blank, overlay, blank = 9 rows
 
 def build_project(template, cfg):
     rng = random.Random(cfg['seed'])
@@ -568,85 +557,39 @@ def build_project(template, cfg):
     C = {t: (v, p) for t, v, p in chunks}
     assert C['BPAT'][0] == 1 and C['DPAT'][0] == 1 and C['PARM'][0] == 2 and C['SNAP'][0] == 2
 
-    bpats, seen = [], set()
-    for slot in range(255):
-        for attempt in range(400):
-            L, s = gen_bass(slot, rng, sc)
-            if attempt >= 20:
-                s = mutate_bass(s, L, rng, sc, attempt // 20)
-            pt = dict(len=L, base=base, steps=s)
-            key = build_bpat([pt])
-            if key not in seen: break
-        else:
-            raise RuntimeError(f'no unique bass pattern for slot {slot:02x}')
-        seen.add(key); bpats.append(pt)
-    dpats, seen = [], set()
-    for slot in range(255):
-        for attempt in range(400):
-            L, st = gen_drum(slot, rng, cfg)
-            if attempt >= 20:
-                st = mutate_drum(st, L, rng, attempt // 20)
-            key = (L,) + tuple(st)
-            if key not in seen: break
-        else:
-            raise RuntimeError(f'no unique drum pattern for slot {slot:02x}')
-        seen.add(key); dpats.append(dict(len=L, steps=st))
-
-    def slots_of(bank, pats, L):
-        return [s for s in range(bank * 16, min(255, bank * 16 + 16)) if pats[s]['len'] == L]
+    dpats = build_drums(cfg, rng)
+    bpats = build_bass(cfg, rng, sc, base)
+    assert len(dpats) == 255 and len(bpats) == 255
 
     arr = [bytearray([0xff] * 256) for _ in range(3)]
-    sections = []      # (row, kind, text)
-    cl = lambda x: max(0, min(254, x))
-    def straight(x):   # keep song sections on 16-step patterns
-        b = x // 16
-        return cl(x + 16) if b == 1 else (cl(x - 16) if b == 14 else x)
-    for k in range(GROUPS):
+    songs = []
+    dslot = lambda ph, b: min(254, ph * 4 + b)
+    for k in range(SONGS):
         r = k * 9
-        c = round(k * 250 / (GROUPS - 1))
-        b1, b1b = straight(cl(c + rng.randrange(5))), straight(cl(c + rng.randrange(5)))
-        b2, b2b = straight(cl(c + rng.randrange(-12, 12))), straight(cl(c + rng.randrange(-12, 12)))
-        d1, d2 = straight(cl(c + rng.randrange(5))), straight(cl(c + rng.randrange(5)))
-        fill = 0xb0 + min(15, k * 16 // GROUPS)
-        drums = [d1, d1, d2, fill]
-        if cfg.get('amen'):                     # one 4-bar Amen phrase per section
-            ph = min(62, straight(cl(c + rng.randrange(5))) // 4)
-            if k == 0: ph = 0x60 // 4           # row 00 = the original break
-            drums = [ph * 4 + j for j in range(4)]
-        for j, row in enumerate([(b1, b2, drums[0]), (b1, b2b, drums[1]), (b1b, b2, drums[2]), (b1, b2b, drums[3])]):
+        if k < SONGS - len(POLY_SONGS):
+            n = SONGS - len(POLY_SONGS) - 1
+            dp = round(k * 59 / n)
+            lp = round(k * 28 / n)
+            cp = round(k * 27 / n)
+            if cfg['amen'] and k == 0: dp = 0
+            rows = [(lp * 4 + j % 4 + (4 if j >= 4 else 0), 0x80 + cp * 4 + j % 4 + (4 if j >= 4 else 0),
+                     dslot(dp + (j >= 4), j % 4)) for j in range(8)]
+            name = 'song'
+        else:
+            name, lp, cp, dps = POLY_SONGS[k - (SONGS - len(POLY_SONGS))]
+            rows = [(lp * 4 + j % 4, 0x80 + cp * 4 + j % 4, dslot(dps[j >= 4], j % 4)) for j in range(8)]
+            if dps[1] == 63: rows[7] = (rows[7][0], rows[7][1], dslot(62, 3))   # phrase 63 has no 4th bar
+        for j, row in enumerate(rows):
             for col in range(3): arr[col][r + j] = row[col]
-        sections.append((r, 'song', f'4-row song section (rows {r:02x}-{r+3:02x})'
-                         + (' = THE ORIGINAL AMEN BREAK (drums 60-63)' if cfg.get('amen') and k == 0 else '')))
-        early = k < GROUPS // 2
-        for o, orow in enumerate((r + 5, r + 7)):
-            name, lb1, lb2, ld = OVERLAYS[(2 * k + o) % len(OVERLAYS)]
-            pbank = 1 if early else 14
-            def bass_pick(L, avoid=()):
-                if L == 16:
-                    banks = [0, 6, 5, 9] if early else [6, 12, 8, 9]
-                    opts = [s for b in banks for s in slots_of(b, bpats, 16)]
-                else:
-                    opts = slots_of(pbank, bpats, L) or slots_of(15 - pbank + 0, bpats, L)
-                opts = [s for s in opts if s not in avoid] or opts
-                return rng.choice(opts)
-            x = bass_pick(lb1); y = bass_pick(lb2, avoid={x})
-            if ld == 16:
-                banks = [0, 6, 9] if early else [6, 12, 2, 3]
-                z = rng.choice([s for b in banks for s in slots_of(b, dpats, 16)])
-            else:
-                z = rng.choice(slots_of(pbank, dpats, ld))
-            arr[0][orow], arr[1][orow], arr[2][orow] = x, y, z
-            sections.append((orow, 'loop', f'{name}: bass1 {bpats[x]["len"]} steps, '
-                             f'bass2 {bpats[y]["len"]}, drums {dpats[z]["len"]}  '
-                             f'(patterns {x:02x} {y:02x} {z:02x})'))
+        songs.append((r, name, rows))
 
     parm = setup_params(C['PARM'][1], cfg, random.Random(cfg['seed'] * 7 + 1))
     snap = bytearray(C['SNAP'][1])
-    for i in range(256):
-        snap[i * 75] = 0
-    for r, _, _ in sections:
+    for i in range(256): snap[i * 75] = 0
+    for (r, _, _), sp in zip(songs, evolving_snapshots(parm, len(songs), rng)):
         snap[r * 75] = 1
-        snap[r * 75 + 1:r * 75 + 75] = snapshot_params(parm, rng, cfg)
+        snap[r * 75 + 1:r * 75 + 75] = sp
+    parm[31] = 0x40                               # gentle drum accents, as in song 1
 
     out = []
     for t, v, p in chunks:
@@ -656,35 +599,33 @@ def build_project(template, cfg):
         out.append((t, v, p))
     data = write_chunks(out)
     assert len(data) == len(template)
-    return data, bpats, dpats, sections
+    return data, bpats, dpats, songs
 
 def describe(cfg):
-    return (f"{NOTE[cfg['root']]} {cfg['scale']}, {cfg['bpm']} bpm, kit {cfg['kit'].decode()}"
+    return (f"{NOTE[cfg['root']]} {cfg['scale']}, {cfg['bpm']} bpm, kit {cfg['kit'].decode()}, {cfg['groove']} groove"
             + (f", swing {cfg['swing']:02x}" if cfg['swing'] else '')
             + (', echo + drive on' if cfg['delay'] else '')
-            + (', AMEN BREAK project' if cfg.get('amen') else ''))
+            + (', AMEN BREAK project' if cfg['amen'] else ''))
 
-def write_catalog(path, n, cfg, bpats, dpats, sections):
+def write_catalog(path, n, cfg, bpats, dpats, songs):
     with open(path, 'w') as f:
         f.write(f'Pocket Acid project {n:02x}: {describe(cfg)}\n')
         f.write(f'scale notes: {" ".join(NOTE[(cfg["root"] + x) % 12] for x in SCALES[cfg["scale"]][:-1])}\n\n')
-        f.write('Density rises with the slot number: 00 minimal ... fe densest.\n')
-        f.write('A row loops on its own when the row below it is empty: put the cursor on it and press start.\n\n')
-        f.write('BASS banks (shared by bass 1 and bass 2):\n')
-        for i, (nm, d) in enumerate(BASS_BANKS):
-            f.write(f'  {i:x}0-{i:x}{"e" if i == 15 else "f"}  {nm:12} {d}\n')
-        f.write('\nDRUM banks:\n')
-        for i, (nm, d) in enumerate(amen.BANKS if cfg.get('amen') else DRUM_BANKS):
-            f.write(f'  {i:x}0-{i:x}{"e" if i == 15 else "f"}  {nm:12} {d}\n')
-        f.write('\n=== ARRANGER ===\n')
-        for r, kind, text in sections:
-            f.write(f'  row {r:02x}  {"LOOP " if kind == "loop" else "     "}{text}\n')
+        f.write('Every 4 slots form a 4-bar phrase: groove, small change, small change, fill/turnaround.\n')
+        f.write('Each phrase is the previous one with 1-2 changes. Drums 00-fe, bass line 00-7f (bass 1),\n')
+        f.write('counter-line 80-fe (bass 2). Accent/note groups of 3, then 5, appear mid-chain.\n\n')
+        f.write('=== SONGS (8 rows each; press start on the first row) ===\n')
+        for r, name, rows in songs:
+            f.write(f'  rows {r:02x}-{r + 7:02x}  {name if name != "song" else ""}\n')
+            f.write('      bass1 ' + ' '.join(f'{x:02x}' for x, _, _ in rows) + '   bass2 ' +
+                    ' '.join(f'{y:02x}' for _, y, _ in rows) + '   drums ' + ' '.join(f'{z:02x}' for _, _, z in rows) + '\n')
         f.write('\n=== BASS PATTERNS (note, / = slide, * = accent) ===\n')
         for i, pt in enumerate(bpats):
-            f.write(f'{i:02x} len{pt["len"]:2} {bass_str(pt)}\n')
+            tag = '' if i % 4 else ('   <- phrase ' + str(i // 4 if i < 0x80 else (i - 0x80) // 4) + (' (counter)' if i >= 0x80 else ''))
+            f.write(f'{i:02x} len{pt["len"]:2} {bass_str(pt)}{tag}\n')
         f.write('\n=== DRUM PATTERNS ===\n')
         for i, pt in enumerate(dpats):
-            f.write(f'{i:02x} len{pt["len"]:2}\n{drum_str(pt)}\n')
+            f.write(f'{i:02x} len{pt["len"]:2}{"   <- phrase " + str(i // 4) if i % 4 == 0 else ""}\n{drum_str(pt)}\n')
 
 def main():
     ap = argparse.ArgumentParser()
@@ -699,14 +640,13 @@ def main():
     index = []
     for n in range(lo, hi + 1):
         cfg = project_settings(n)
-        data, bp, dp, sec = build_project(template, cfg)
+        data, bp, dp, songs = build_project(template, cfg)
         open(os.path.join(a.outdir, 'conf', f'project{n:02x}.sav'), 'wb').write(data)
-        write_catalog(os.path.join(a.outdir, 'catalogs', f'project{n:02x}.txt'), n, cfg, bp, dp, sec)
+        write_catalog(os.path.join(a.outdir, 'catalogs', f'project{n:02x}.txt'), n, cfg, bp, dp, songs)
         index.append(f'{n:02x}  {describe(cfg)}')
     with open(os.path.join(a.outdir, 'catalogs', '00-INDEX.txt'), 'w') as f:
-        f.write('Pocket Acid projects (generated)\n\n'
-                'Each project: 28 song sections (4 rows) + 56 single-row polyrhythm loops.\n'
-                'A row loops on its own when the row below is empty - start playback on it.\n\n'
+        f.write('Pocket Acid projects (generated, v4)\n\n'
+                'Each project: 25 evolving 8-row songs + 3 polymeter songs. Start playback on a song\'s first row.\n\n'
                 + '\n'.join(index) + '\n')
 
 if __name__ == '__main__':
