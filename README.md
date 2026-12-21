@@ -167,6 +167,16 @@ on every push, on Python 3.10, 3.12 and 3.13.
 synth defaults, snapshot slots) every generated project is built on. It is a
 regular Pocket Acid save file.
 
+## Versions
+
+| Version | Date | What changed | Files |
+|---|---|---|---|
+| [v2](versions/v2/) | 2026-12-20 | 16-step patterns, linear density, 51 four-row sections ending on a fill | release `v2` |
+| v3 (this code) | 2026-12-21 | minimal low slots, odd-length polyrhythm banks, single-row loops, echo and drive off, Amen project 88 | release `v3` |
+
+Ready-made project files (and the pattern catalogs) for each version are
+attached to the [GitHub releases](https://github.com/Kultkat/pocketacid-patterns/releases).
+
 ## Changing things
 
 * Keys, scales, tempos, kits: `project_settings()` and `SCALES` in `generate.py`
