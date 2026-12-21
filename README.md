@@ -173,6 +173,9 @@ file:
 python3 generate.py out && (cd out/conf && sha256sum -c ../../SHA256SUMS)
 ```
 
+The [reproduce workflow](.github/workflows/reproduce.yml) does exactly this
+on every push, on Python 3.10, 3.12 and 3.13.
+
 `templates/base.sav` is the starting project whose settings (mixer layout,
 synth defaults, snapshot slots) every generated project is built on. It is a
 regular Pocket Acid save file.
